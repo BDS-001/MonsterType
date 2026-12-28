@@ -13,6 +13,8 @@ export default class Crossbow extends Weapon {
 		this.range = 300;
 	}
 
+	emitShot() {}
+
 	shotEffect(primaryTarget) {
 		const player = this.scene.player;
 		if (!player) return;

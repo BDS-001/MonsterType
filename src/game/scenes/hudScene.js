@@ -40,11 +40,12 @@ export class HudScene extends Phaser.Scene {
 
 		this.healthBar = new HealthBar(
 			this,
-			this.PADDING,
-			height - this.PADDING - 15,
+			this.PADDING + 54,
+			height - this.PADDING - 36,
 			this.INITIAL_HEALTH,
 			this.INITIAL_HEALTH
 		);
+		this.healthBar.maxShield = this.scene.get('GameScene').player.maxShield;
 
 		this.uiElements.healthValueText = this.add
 			.text(
@@ -58,8 +59,13 @@ export class HudScene extends Phaser.Scene {
 		applyTextShadow(this.uiElements.healthValueText);
 
 		this.uiElements.shieldText = this.add
-			.text(this.healthBar.x, this.healthBar.y - 8, 'Shield: 0', TEXT_STYLES.UI_SMALL)
-			.setOrigin(0, 1)
+			.text(
+				this.healthBar.x + this.healthBar.width + 12,
+				this.healthBar.y - 10,
+				'Shield: 0',
+				TEXT_STYLES.UI_SMALL
+			)
+			.setOrigin(0, 0.5)
 			.setDepth(1000)
 			.setVisible(false);
 		applyTextShadow(this.uiElements.shieldText);
@@ -130,8 +136,9 @@ export class HudScene extends Phaser.Scene {
 		this.game.events.on(GAME_EVENTS.SHIELD_CHANGED, this.updateShield, this);
 	}
 
-	update() {
+	update(time) {
 		this.fpsDisplay.updateFPS();
+		this.healthBar.update(time);
 
 		const isActive = this.multiplierManager.isTimerActive();
 		const show = isActive && this.currentMultiplier > 1;
@@ -214,9 +221,7 @@ export class HudScene extends Phaser.Scene {
 	handleHealthChanged(data) {
 		if (data && typeof data.currentHealth === 'number') {
 			if (typeof data.maxHealth === 'number' && data.maxHealth !== this.healthBar.maxValue) {
-				this.healthBar.maxValue = data.maxHealth;
-				this.healthBar.p =
-					(this.healthBar.width - this.healthBar.borderThickness * 2) / this.healthBar.maxValue;
+				this.healthBar.setMax(data.maxHealth);
 			}
 			this.healthBar.setValue(data.currentHealth);
 			this.updateHealthText();
@@ -239,6 +244,7 @@ export class HudScene extends Phaser.Scene {
 
 	updateShield(data) {
 		const { shield } = data;
+		this.healthBar.setShield(shield);
 		this.uiElements.shieldText.setText(`Shield: ${shield}`);
 		this.uiElements.shieldText.setVisible(shield > 0);
 	}
@@ -318,14 +324,13 @@ export class HudScene extends Phaser.Scene {
 			.text(width / 2, baseY - 24, `x${multiplier}!`, {
 				...TEXT_STYLES.UI_LARGE,
 				fill: color,
-				strokeThickness: 6,
 			})
 			.setOrigin(0.5, 0)
 			.setDepth(3200)
 			.setAlpha(0)
 			.setAngle(Phaser.Math.Between(-6, 6));
 
-		applyTextShadow(text, 0, 4, '#000000', 8, true, true);
+		applyTextShadow(text, 0, 6);
 		this.tweens.add({
 			targets: text,
 			scaleX: 1.6,

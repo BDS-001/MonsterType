@@ -1,5 +1,6 @@
 import Item from './item.js';
 import { GAME_EVENTS } from '../../core/GameEvents.js';
+import { strikeLightning } from '../../animations/lightningStrike.js';
 
 export default class Thunderstorm extends Item {
 	constructor(scene, x, y, itemId) {
@@ -20,14 +21,7 @@ export default class Thunderstorm extends Item {
 				const target = Phaser.Utils.Array.GetRandom(aliveEnemies);
 				target.takeDamage(strikeDamage);
 
-				const lightning = scene.add.graphics();
-				lightning.lineStyle(3, 0xffff00, 1);
-				lightning.lineBetween(target.x, 0, target.x, target.y);
-				lightning.setDepth(10002);
-
-				scene.time.delayedCall(100, () => {
-					lightning.destroy();
-				});
+				strikeLightning(scene, target.x, target.y);
 			}
 
 			const nextDelay = Phaser.Math.Between(minInterval, maxInterval);

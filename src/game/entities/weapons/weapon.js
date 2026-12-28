@@ -39,7 +39,7 @@ export default class Weapon {
 		const { targets, originX, originY } = weaponFireData;
 		targets.forEach((target) => {
 			this.shotEffect(target);
-			this.scene.events.emit(GAME_EVENTS.WEAPON_FIRED, { target, weapon: this, originX, originY });
+			this.emitShot(target, originX, originY);
 		});
 
 		if (this.maxUsages <= 0) return;
@@ -53,6 +53,10 @@ export default class Weapon {
 		if (this.currentUsages <= 0) {
 			this.onAmmoEmpty();
 		}
+	}
+
+	emitShot(target, originX, originY) {
+		this.scene.events.emit(GAME_EVENTS.WEAPON_FIRED, { target, weapon: this, originX, originY });
 	}
 
 	onAmmoEmpty() {

@@ -1,15 +1,18 @@
 import ProjectileAnimation from './ProjectileAnimation.js';
+import { playEffect } from './effects.js';
+
+const BEAM_LAYERS = [
+	{ scale: 2, color: 0xff1e1e, alpha: 0.2 },
+	{ scale: 0.75, color: 0xff3b30, alpha: 0.75 },
+	{ scale: 0.35, color: 0xffb3a7, alpha: 0.95 },
+	{ scale: 0.12, color: 0xffffff, alpha: 1 },
+];
 
 export default class LazerProjectileAnimation extends ProjectileAnimation {
 	constructor(scene, config = {}) {
 		super(scene);
 		this.lazerLength = config.lazerLength ?? 1500;
 		this.lazerWidth = config.lazerWidth ?? 60;
-		this.lineWidth = config.lineWidth ?? 3;
-		this.lineColor = config.lineColor ?? 0xff0000;
-		this.fillColor = config.fillColor ?? 0xff0000;
-		this.lineAlpha = config.lineAlpha ?? 0.8;
-		this.fillAlpha = config.fillAlpha ?? 0.3;
 		this.fadeDuration = config.fadeDuration ?? 300;
 	}
 
@@ -24,19 +27,20 @@ export default class LazerProjectileAnimation extends ProjectileAnimation {
 		const angle = Phaser.Math.Angle.Between(originX, originY, target.x, target.y);
 
 		this.createLazerBeam(originX, originY, angle);
+		playEffect(this.scene, 'muzzleFlash', originX, originY, angle);
+		playEffect(this.scene, 'impact', target.x, target.y);
 	}
 
 	createLazerBeam(originX, originY, angle) {
 		const lazer = this.scene.add.graphics();
-		lazer.lineStyle(this.lazerWidth, this.lineColor, this.lineAlpha);
+		lazer.setPosition(originX, originY);
+		lazer.setRotation(angle);
 
-		const endX = originX + Math.cos(angle) * this.lazerLength;
-		const endY = originY + Math.sin(angle) * this.lazerLength;
-
-		lazer.beginPath();
-		lazer.moveTo(originX, originY);
-		lazer.lineTo(endX, endY);
-		lazer.strokePath();
+		BEAM_LAYERS.forEach(({ scale, color, alpha }) => {
+			const width = this.lazerWidth * scale;
+			lazer.fillStyle(color, alpha);
+			lazer.fillRect(0, -width / 2, this.lazerLength, width);
+		});
 
 		this.animateLazerFade(lazer);
 	}
@@ -45,8 +49,9 @@ export default class LazerProjectileAnimation extends ProjectileAnimation {
 		this.scene.tweens.add({
 			targets: lazer,
 			alpha: 0,
+			scaleY: 0.2,
 			duration: this.fadeDuration,
-			ease: 'Power2',
+			ease: 'Quad.easeIn',
 			onComplete: () => lazer.destroy(),
 		});
 	}

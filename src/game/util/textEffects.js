@@ -3,7 +3,7 @@ export function applyTextShadow(
 	dx = 0,
 	dy = 3,
 	color = '#000000',
-	blur = 6,
+	blur = 0,
 	stroke = true,
 	fill = true
 ) {

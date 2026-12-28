@@ -1,7 +1,9 @@
 import BasicProjectileAnimation from './BasicProjectileAnimation.js';
-import { gameSettings } from '../core/constants.js';
+import { playEffect } from './effects.js';
 
 export default class ShotgunProjectileAnimation extends BasicProjectileAnimation {
+	textureKey = 'pelletShot';
+
 	constructor(scene, config = {}) {
 		super(scene);
 		this.pelletFxCount = config.pelletFxCount ?? 16;
@@ -22,16 +24,8 @@ export default class ShotgunProjectileAnimation extends BasicProjectileAnimation
 		}
 	}
 
-	animateSinglePellet(data) {
-		const { impactX, impactY, originX, originY } = data;
-
-		const sprite = this.scene.add.sprite(originX, originY, 'basicShot');
-		sprite.setScale(gameSettings.SPRITE_SCALE);
-
-		const angle = Phaser.Math.Angle.Between(originX, originY, impactX, impactY);
-		sprite.setRotation(angle);
-
-		this.animateProjectileMovement(sprite, originX, originY, impactX, impactY);
+	animateSinglePellet({ impactX, impactY, originX, originY }) {
+		this.launch(originX, originY, impactX, impactY);
 	}
 
 	animateSpreadPattern(data) {
@@ -41,6 +35,8 @@ export default class ShotgunProjectileAnimation extends BasicProjectileAnimation
 
 		const centerAngle = this.calculateCenterAngle(originX, originY, target);
 		const maxDistance = this.maxRange || this.calculateMaxDistance();
+		const start = this.fireFromMuzzle(originX, originY, target.x, target.y);
+		playEffect(this.scene, 'impact', target.x, target.y);
 
 		for (let i = 0; i < this.pelletFxCount; i++) {
 			const angle = this.calculatePelletAngle(centerAngle);
@@ -49,8 +45,8 @@ export default class ShotgunProjectileAnimation extends BasicProjectileAnimation
 			this.animateSinglePellet({
 				impactX: impactPoint.x,
 				impactY: impactPoint.y,
-				originX,
-				originY,
+				originX: start.x,
+				originY: start.y,
 			});
 		}
 	}

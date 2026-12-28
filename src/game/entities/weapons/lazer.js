@@ -13,6 +13,8 @@ export default class LazerGun extends Weapon {
 		this.lazerWidth = 60;
 	}
 
+	emitShot() {}
+
 	shotEffect(primaryTarget) {
 		const player = this.scene.player;
 		if (!player) return;

@@ -9,7 +9,7 @@ export class DevOverlayScene extends Phaser.Scene {
 
 	create() {
 		const devBadge = this.add
-			.text(this.PADDING, this.PADDING + 50, 'GAME IS WORK IN PROGRESS', TEXT_STYLES.UI_TINY)
+			.text(this.PADDING, this.PADDING + 50, 'GAME IS WORK\nIN PROGRESS', TEXT_STYLES.UI_TINY)
 			.setOrigin(0, 0)
 			.setAlpha(0.9)
 			.setDepth(10000);

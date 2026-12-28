@@ -1,6 +1,6 @@
-import { TEXT_STYLES } from '../config/fontConfig.js';
 import { createMenuButton } from '../util/menuButton.js';
 import { createMenuBackdrop, preloadMenuBackdrop } from '../animations/menuBackdrop.js';
+import { createMenuTitle, preloadMenuTitle } from '../animations/menuTitle.js';
 
 export class MainMenu extends Phaser.Scene {
 	constructor() {
@@ -10,6 +10,7 @@ export class MainMenu extends Phaser.Scene {
 
 	preload() {
 		preloadMenuBackdrop(this);
+		preloadMenuTitle(this);
 	}
 
 	create() {
@@ -20,23 +21,7 @@ export class MainMenu extends Phaser.Scene {
 		const { width, height } = this.game.config;
 		createMenuBackdrop(this);
 
-		const title = this.add
-			.text(width / 2, height / 2 - 130, 'MONSTERTYPE', {
-				...TEXT_STYLES.UI_LARGE,
-				fill: '#39FF14',
-				fontSize: '72px',
-			})
-			.setOrigin(0.5)
-			.setShadow(0, 4, '#000000', 6, true, true);
-
-		this.tweens.add({
-			targets: title,
-			y: title.y - 10,
-			duration: 1800,
-			yoyo: true,
-			repeat: -1,
-			ease: 'Sine.easeInOut',
-		});
+		createMenuTitle(this, width / 2, 152);
 
 		this.playButton = createMenuButton(this, width / 2, height / 2, 'START GAME', this.onPlayClick);
 

@@ -12,14 +12,16 @@ export class PauseScene extends Phaser.Scene {
 		const { width, height } = this.game.config;
 
 		this.add
-			.text(width / 2, height / 2, 'PAUSED\n\nPress ESC to Resume', {
-				...TEXT_STYLES.UI_LARGE,
-				align: 'center',
-			})
+			.text(width / 2, height / 2 - 90, 'PAUSED', TEXT_STYLES.UI_LARGE)
 			.setOrigin(0.5)
-			.setShadow(0, 4, '#000000', 6, true, true);
+			.setShadow(0, 6, '#000000', 0, true, true);
 
-		createMenuButton(this, width / 2, height / 2 + 150, 'MAIN MENU', this.goToMainMenu);
+		this.add
+			.text(width / 2, height / 2, 'Press ESC to Resume', TEXT_STYLES.UI_MEDIUM)
+			.setOrigin(0.5)
+			.setShadow(0, 3, '#000000', 0, true, true);
+
+		createMenuButton(this, width / 2, height / 2 + 100, 'MAIN MENU', this.goToMainMenu);
 
 		this.input.keyboard.on('keydown-ESC', this.resumeGame, this);
 

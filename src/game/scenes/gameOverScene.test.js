@@ -84,7 +84,7 @@ describe('GameOver', () => {
 
 			const gameOverText = mockAdd.text.mock.results[0].value;
 			expect(gameOverText.setOrigin).toHaveBeenCalledWith(0.5);
-			expect(gameOverText.setShadow).toHaveBeenCalledWith(0, 4, '#000000', 6, true, true);
+			expect(gameOverText.setShadow).toHaveBeenCalledWith(0, 6, '#000000', 0, true, true);
 		});
 
 		it('should create PLAY AGAIN button with correct properties', () => {
@@ -171,8 +171,8 @@ describe('GameOver', () => {
 				pointeroverHandler();
 				expect(mockTweens.add).toHaveBeenCalledWith({
 					targets: playAgainButton,
-					scaleX: 1.12,
-					scaleY: 1.12,
+					scaleX: 7 / 6,
+					scaleY: 7 / 6,
 					duration: 120,
 					ease: 'Sine.easeOut',
 				});

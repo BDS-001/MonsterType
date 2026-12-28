@@ -15,7 +15,7 @@ export function createMenuButton(scene, x, y, label, onClick) {
 			ease: 'Sine.easeOut',
 		});
 	};
-	button.on('pointerover', () => scaleTo(1.12));
+	button.on('pointerover', () => scaleTo(7 / 6));
 	button.on('pointerout', () => scaleTo(1));
 
 	return button;

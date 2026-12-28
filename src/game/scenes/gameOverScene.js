@@ -16,7 +16,7 @@ export class GameOver extends Phaser.Scene {
 				color: '#ff4444',
 			})
 			.setOrigin(0.5)
-			.setShadow(0, 4, '#000000', 6, true, true);
+			.setShadow(0, 6, '#000000', 0, true, true);
 
 		const { width, height } = this.game.config;
 

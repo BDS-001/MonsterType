@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import Bomb from './bomb.js';
+import { explodeBomb } from '../../animations/explosion.js';
+
+vi.mock('../../animations/explosion.js', () => ({
+	explodeBomb: vi.fn(),
+}));
 
 vi.mock('./item.js', () => ({
 	default: class Item {
@@ -20,25 +25,9 @@ vi.mock('./item.js', () => ({
 describe('Bomb', () => {
 	let mockScene;
 	let bomb;
-	let mockGraphics;
 
 	beforeEach(() => {
-		mockGraphics = {
-			setPosition: vi.fn().mockReturnThis(),
-			lineStyle: vi.fn().mockReturnThis(),
-			fillStyle: vi.fn().mockReturnThis(),
-			fillCircle: vi.fn().mockReturnThis(),
-			strokeCircle: vi.fn().mockReturnThis(),
-			destroy: vi.fn(),
-		};
-
 		mockScene = {
-			add: {
-				graphics: vi.fn(() => mockGraphics),
-			},
-			tweens: {
-				add: vi.fn(),
-			},
 			physics: {
 				overlapCirc: vi.fn(() => []),
 			},
@@ -61,11 +50,7 @@ describe('Bomb', () => {
 	it('should create blast effect on kill', () => {
 		bomb.onKill();
 
-		expect(mockScene.add.graphics).toHaveBeenCalled();
-		expect(mockGraphics.setPosition).toHaveBeenCalledWith(100, 200);
-		expect(mockGraphics.fillCircle).toHaveBeenCalledWith(0, 0, 100);
-		expect(mockGraphics.strokeCircle).toHaveBeenCalledWith(0, 0, 100);
-		expect(mockScene.tweens.add).toHaveBeenCalled();
+		expect(explodeBomb).toHaveBeenCalledWith(mockScene, 100, 200, 100);
 	});
 
 	it('should damage targets in radius', () => {

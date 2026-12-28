@@ -1,4 +1,5 @@
 import Item from './item.js';
+import { explodeBomb } from '../../animations/explosion.js';
 
 export default class Bomb extends Item {
 	constructor(scene, x, y, itemId) {
@@ -14,20 +15,7 @@ export default class Bomb extends Item {
 	}
 
 	createBlastEffect() {
-		const blastCircle = this.scene.add.graphics();
-		blastCircle.setPosition(this.x, this.y);
-		blastCircle.lineStyle(3, 0xff0000, 0.8);
-		blastCircle.fillStyle(0xff0000, 0.3);
-		blastCircle.fillCircle(0, 0, this.radius);
-		blastCircle.strokeCircle(0, 0, this.radius);
-
-		this.scene.tweens.add({
-			targets: blastCircle,
-			alpha: 0,
-			duration: 300,
-			ease: 'Power2',
-			onComplete: () => blastCircle.destroy(),
-		});
+		explodeBomb(this.scene, this.x, this.y, this.radius);
 	}
 
 	damageTargetsInRadius() {

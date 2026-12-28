@@ -1,53 +1,28 @@
 export const FONT_CONFIG = {
-	NAME: 'Silkscreen',
-	FAMILY: 'Silkscreen, monospace',
-	PATH: 'fonts/Silkscreen/Silkscreen-Regular.ttf',
+	NAME: 'MonsterPixel',
+	FAMILY: 'MonsterPixel, monospace',
+	PATH: 'fonts/MonsterPixel/MonsterPixel-Regular.ttf',
 	FORMAT: 'truetype',
 };
 
 export const FONTS = {
 	PRIMARY: FONT_CONFIG.FAMILY,
 };
+export const FONT_PIXEL = 3;
+
+const outlined = (size) => ({
+	fontFamily: FONTS.PRIMARY,
+	fontSize: `${size * FONT_PIXEL * 8}px`,
+	fill: '#ffffff',
+	stroke: '#000000',
+	strokeThickness: size * FONT_PIXEL * 2,
+});
+
 export const TEXT_STYLES = {
-	UI_LARGE: {
-		fontFamily: FONTS.PRIMARY,
-		fontSize: '48px',
-		fill: '#ffffff',
-		stroke: '#000000',
-		strokeThickness: 4,
-		fontStyle: 'bold',
-	},
-	UI_MEDIUM: {
-		fontFamily: FONTS.PRIMARY,
-		fontSize: '24px',
-		fill: '#ffffff',
-		stroke: '#000000',
-		strokeThickness: 2,
-		fontStyle: 'bold',
-	},
-	UI_SMALL: {
-		fontFamily: FONTS.PRIMARY,
-		fontSize: '20px',
-		fill: '#ffffff',
-		stroke: '#000000',
-		strokeThickness: 2,
-		fontStyle: 'bold',
-	},
-	UI_TINY: {
-		fontFamily: FONTS.PRIMARY,
-		fontSize: '18px',
-		fill: '#ffffff',
-		stroke: '#000000',
-		strokeThickness: 2,
-		fontStyle: 'bold',
-	},
-	ENTITY_WORD: {
-		fontFamily: FONTS.PRIMARY,
-		fontSize: '28px',
-		color: '#ffffff',
-	},
-	FPS_COUNTER: {
-		font: `16px ${FONTS.PRIMARY}`,
-		fill: '#00ff00',
-	},
+	UI_LARGE: outlined(2),
+	UI_MEDIUM: outlined(1),
+	UI_SMALL: outlined(1),
+	UI_TINY: outlined(1),
+	ENTITY_WORD: outlined(1),
+	FPS_COUNTER: { ...outlined(1), fill: '#00ff00' },
 };

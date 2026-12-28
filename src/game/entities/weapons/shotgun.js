@@ -14,6 +14,8 @@ export default class Shotgun extends Weapon {
 		this.pelletFxCount = 16;
 	}
 
+	emitShot() {}
+
 	shotEffect(primaryTarget) {
 		primaryTarget.takeDamage();
 
