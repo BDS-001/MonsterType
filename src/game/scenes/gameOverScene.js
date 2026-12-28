@@ -1,5 +1,5 @@
-import { GAME_EVENTS } from '../core/GameEvents.js';
 import { TEXT_STYLES } from '../config/fontConfig.js';
+import { createMenuButton } from '../util/menuButton.js';
 
 export class GameOver extends Phaser.Scene {
 	constructor() {
@@ -18,48 +18,28 @@ export class GameOver extends Phaser.Scene {
 			.setOrigin(0.5)
 			.setShadow(0, 4, '#000000', 6, true, true);
 
-		const playAgainButton = this.add
-			.text(
-				this.game.config.width / 2,
-				this.game.config.height / 2,
-				'PLAY AGAIN',
-				TEXT_STYLES.UI_LARGE
-			)
-			.setOrigin(0.5);
-		playAgainButton.setInteractive({ useHandCursor: true });
-		this.playAgainButton = playAgainButton;
+		const { width, height } = this.game.config;
 
-		playAgainButton.on('pointerdown', this.playAgain, this);
-
-		playAgainButton.on('pointerover', () => {
-			this.tweens.killTweensOf(playAgainButton);
-			this.tweens.add({
-				targets: playAgainButton,
-				scaleX: 1.12,
-				scaleY: 1.12,
-				duration: 120,
-				ease: 'Sine.easeOut',
-			});
-		});
-		playAgainButton.on('pointerout', () => {
-			this.tweens.killTweensOf(playAgainButton);
-			this.tweens.add({
-				targets: playAgainButton,
-				scaleX: 1,
-				scaleY: 1,
-				duration: 120,
-				ease: 'Sine.easeOut',
-			});
-		});
+		this.playAgainButton = createMenuButton(
+			this,
+			width / 2,
+			height / 2,
+			'PLAY AGAIN',
+			this.playAgain
+		);
+		createMenuButton(this, width / 2, height / 2 + 90, 'MAIN MENU', this.goToMainMenu);
 
 		this.cameras.main.roundPixels = true;
 	}
 
 	playAgain() {
-		this.game.events.emit(GAME_EVENTS.GAME_OVER, { reset: true });
 		this.scene.stop('GameScene');
 		this.scene.start('GameScene');
-		this.scene.launch('HudScene');
+	}
+
+	goToMainMenu() {
+		this.scene.stop('GameScene');
+		this.scene.start('MainMenu');
 	}
 
 	destroy() {

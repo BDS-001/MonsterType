@@ -22,7 +22,6 @@ export default class ScoreMultiplierManager extends BaseManager {
 	setupEventListeners() {
 		this.subscribe(GAME_EVENTS.ENEMY_KILLED, this.incrementCombo);
 		this.subscribe(GAME_EVENTS.MULTIPLIER_BOOST_COLLECTED, this.handleBoostCollected);
-		this.subscribeGame(GAME_EVENTS.GAME_OVER, this.handleGameRestart);
 	}
 
 	incrementCombo() {
@@ -87,25 +86,6 @@ export default class ScoreMultiplierManager extends BaseManager {
 			if (this.comboTimer) this.comboTimer.paused = false;
 			this.freezeEvent = null;
 		});
-	}
-
-	handleGameRestart(data) {
-		if (data && data.reset) {
-			this.reset();
-		}
-	}
-
-	reset() {
-		if (this.comboTimer) {
-			this.comboTimer.remove();
-			this.comboTimer = null;
-		}
-		if (this.freezeEvent) {
-			this.freezeEvent.remove();
-			this.freezeEvent = null;
-		}
-		this.combo = 0;
-		this.multiplier = 1;
 	}
 
 	getActiveWindowMs() {

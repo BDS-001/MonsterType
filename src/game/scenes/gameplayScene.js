@@ -44,6 +44,8 @@ export default class GameScene extends Phaser.Scene {
 	}
 
 	create() {
+		this.isGameOver = false;
+
 		this.setupBackground();
 		this.setupEventListeners();
 
@@ -72,6 +74,7 @@ export default class GameScene extends Phaser.Scene {
 	setupEventListeners() {
 		this.game.events.on(GAME_EVENTS.GAME_OVER, this.handleGameOver, this);
 		this.events.on(GAME_EVENTS.WAVE_SPAWN_ITEMS, this.handleSpawnItems, this);
+		this.input.keyboard.on('keydown-ESC', this.pauseGame, this);
 		this.events.once('shutdown', this.shutdown, this);
 	}
 
@@ -79,8 +82,15 @@ export default class GameScene extends Phaser.Scene {
 		this.itemManager.spawnItemsFromCounts(itemCounts);
 	}
 
-	handleGameOver(data) {
-		if (data && data.reset) return;
+	pauseGame(event) {
+		if (event?.repeat || this.isGameOver) return;
+
+		this.scene.launch('PauseScene');
+		this.scene.pause();
+	}
+
+	handleGameOver() {
+		this.isGameOver = true;
 		this.scene.pause();
 		this.scene.launch('GameOver');
 	}
@@ -126,6 +136,8 @@ export default class GameScene extends Phaser.Scene {
 		this.collisionManager.destroy();
 
 		this.game.registry.set('scoreMultiplierManager', null);
+
+		this.scene.stop('HudScene');
 	}
 
 	destroy() {

@@ -129,14 +129,6 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
 		this.scene.game.events.emit(GAME_EVENTS.GAME_OVER);
 	}
 
-	reset() {
-		this.health = 100;
-		this.maxHealth = 100;
-		this.shield = 0;
-		this.immunity = false;
-		this.setAlpha(1);
-	}
-
 	playHitEffect(immunityLength) {
 		const flashDuration = 100;
 		this.scene.tweens.add({

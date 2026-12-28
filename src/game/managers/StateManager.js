@@ -22,7 +22,6 @@ export default class StateManager extends BaseManager {
 		this.subscribe(GAME_EVENTS.ENEMY_KILLED, this.handleEnemyKilled);
 		this.subscribe(GAME_EVENTS.PLAYER_HIT, this.playerHit);
 		this.subscribeGame(GAME_EVENTS.MULTIPLIER_CHANGED, this.handleMultiplierChanged);
-		this.subscribeGame(GAME_EVENTS.GAME_OVER, this.handleGameRestart);
 	}
 
 	handleEnemyKilled(data) {
@@ -62,14 +61,5 @@ export default class StateManager extends BaseManager {
 
 	handleGameOver() {
 		this.state.gameOver = true;
-	}
-
-	handleGameRestart(data) {
-		if (data && data.reset) {
-			this.resetState();
-			if (this.scene.player) {
-				this.scene.player.reset();
-			}
-		}
 	}
 }

@@ -46,11 +46,6 @@ describe('ScoreMultiplierManager', () => {
 			manager.handleBoostCollected,
 			manager
 		);
-		expect(scene.game.events.on).toHaveBeenCalledWith(
-			GAME_EVENTS.GAME_OVER,
-			manager.handleGameRestart,
-			manager
-		);
 	});
 
 	describe('incrementCombo', () => {
@@ -299,57 +294,6 @@ describe('ScoreMultiplierManager', () => {
 			freezeCallback();
 			expect(manager.comboTimer.paused).toBe(false);
 			expect(manager.freezeEvent).toBeNull();
-		});
-	});
-
-	describe('handleGameRestart', () => {
-		it('should reset when data.reset is true', () => {
-			const resetSpy = vi.spyOn(manager, 'reset');
-			manager.handleGameRestart({ reset: true });
-
-			expect(resetSpy).toHaveBeenCalled();
-		});
-
-		it('should not reset when data.reset is false', () => {
-			const resetSpy = vi.spyOn(manager, 'reset');
-			manager.handleGameRestart({ reset: false });
-
-			expect(resetSpy).not.toHaveBeenCalled();
-		});
-
-		it('should not reset when data is undefined', () => {
-			const resetSpy = vi.spyOn(manager, 'reset');
-			manager.handleGameRestart();
-
-			expect(resetSpy).not.toHaveBeenCalled();
-		});
-	});
-
-	describe('reset', () => {
-		it('should remove combo timer if active', () => {
-			manager.comboTimer = mockTimer;
-			manager.reset();
-
-			expect(mockTimer.remove).toHaveBeenCalled();
-			expect(manager.comboTimer).toBeNull();
-		});
-
-		it('should remove freeze event if active', () => {
-			const freezeEvent = { remove: vi.fn() };
-			manager.freezeEvent = freezeEvent;
-			manager.reset();
-
-			expect(freezeEvent.remove).toHaveBeenCalled();
-			expect(manager.freezeEvent).toBeNull();
-		});
-
-		it('should reset combo and multiplier', () => {
-			manager.combo = 25;
-			manager.multiplier = 3.5;
-			manager.reset();
-
-			expect(manager.combo).toBe(0);
-			expect(manager.multiplier).toBe(1);
 		});
 	});
 

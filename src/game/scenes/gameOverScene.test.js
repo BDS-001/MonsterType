@@ -1,9 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import mockPhaser from '../../test-utils/phaser.mock.js';
-import { GAME_EVENTS } from '../core/GameEvents.js';
 import { TEXT_STYLES } from '../config/fontConfig.js';
 
-mockPhaser();
 const { GameOver } = await import('./gameOverScene.js');
 
 describe('GameOver', () => {
@@ -12,7 +9,6 @@ describe('GameOver', () => {
 	let mockCamera;
 	let mockTweens;
 	let mockAdd;
-	let mockGameEvents;
 	let mockSceneManager;
 
 	beforeEach(() => {
@@ -37,10 +33,6 @@ describe('GameOver', () => {
 			text: vi.fn(() => mockText),
 		};
 
-		mockGameEvents = {
-			emit: vi.fn(),
-		};
-
 		mockSceneManager = {
 			stop: vi.fn(),
 			start: vi.fn(),
@@ -52,7 +44,6 @@ describe('GameOver', () => {
 				width: 800,
 				height: 600,
 			},
-			events: mockGameEvents,
 		};
 
 		gameOverScene = new GameOver();
@@ -210,14 +201,6 @@ describe('GameOver', () => {
 			gameOverScene.create();
 		});
 
-		it('should emit GAME_OVER event with reset flag', () => {
-			gameOverScene.playAgain();
-
-			expect(mockGameEvents.emit).toHaveBeenCalledWith(GAME_EVENTS.GAME_OVER, {
-				reset: true,
-			});
-		});
-
 		it('should stop GameScene', () => {
 			gameOverScene.playAgain();
 			expect(mockSceneManager.stop).toHaveBeenCalledWith('GameScene');
@@ -228,22 +211,26 @@ describe('GameOver', () => {
 			expect(mockSceneManager.start).toHaveBeenCalledWith('GameScene');
 		});
 
-		it('should launch HudScene', () => {
+		it('should leave launching the HUD to GameScene', () => {
 			gameOverScene.playAgain();
-			expect(mockSceneManager.launch).toHaveBeenCalledWith('HudScene');
+			expect(mockSceneManager.launch).not.toHaveBeenCalled();
 		});
 
-		it('should call scene methods in correct order', () => {
+		it('should stop GameScene before starting it', () => {
 			gameOverScene.playAgain();
 
-			const emitCallOrder = mockGameEvents.emit.mock.invocationCallOrder[0];
-			const stopCallOrder = mockSceneManager.stop.mock.invocationCallOrder[0];
-			const startCallOrder = mockSceneManager.start.mock.invocationCallOrder[0];
-			const launchCallOrder = mockSceneManager.launch.mock.invocationCallOrder[0];
+			expect(mockSceneManager.stop.mock.invocationCallOrder[0]).toBeLessThan(
+				mockSceneManager.start.mock.invocationCallOrder[0]
+			);
+		});
+	});
 
-			expect(emitCallOrder).toBeLessThan(stopCallOrder);
-			expect(stopCallOrder).toBeLessThan(startCallOrder);
-			expect(startCallOrder).toBeLessThan(launchCallOrder);
+	describe('goToMainMenu', () => {
+		it('should stop the run and start the menu', () => {
+			gameOverScene.goToMainMenu();
+
+			expect(mockSceneManager.stop).toHaveBeenCalledWith('GameScene');
+			expect(mockSceneManager.start).toHaveBeenCalledWith('MainMenu');
 		});
 	});
 

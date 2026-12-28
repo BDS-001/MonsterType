@@ -1,4 +1,5 @@
 import { TEXT_STYLES } from '../config/fontConfig.js';
+import { createMenuButton } from '../util/menuButton.js';
 
 export class MainMenu extends Phaser.Scene {
 	constructor() {
@@ -31,39 +32,7 @@ export class MainMenu extends Phaser.Scene {
 			.setOrigin(0.5)
 			.setShadow(0, 4, '#000000', 6, true, true);
 
-		const playButton = this.add
-			.text(
-				this.game.config.width / 2,
-				this.game.config.height / 2,
-				'START GAME',
-				TEXT_STYLES.UI_LARGE
-			)
-			.setOrigin(0.5);
-		playButton.setInteractive({ useHandCursor: true });
-		this.playButton = playButton;
-
-		playButton.on('pointerdown', this.onPlayClick, this);
-
-		playButton.on('pointerover', () => {
-			this.tweens.killTweensOf(playButton);
-			this.tweens.add({
-				targets: playButton,
-				scaleX: 1.12,
-				scaleY: 1.12,
-				duration: 120,
-				ease: 'Sine.easeOut',
-			});
-		});
-		playButton.on('pointerout', () => {
-			this.tweens.killTweensOf(playButton);
-			this.tweens.add({
-				targets: playButton,
-				scaleX: 1,
-				scaleY: 1,
-				duration: 120,
-				ease: 'Sine.easeOut',
-			});
-		});
+		this.playButton = createMenuButton(this, width / 2, height / 2, 'START GAME', this.onPlayClick);
 
 		this.cameras.main.roundPixels = true;
 	}

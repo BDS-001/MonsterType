@@ -42,11 +42,6 @@ describe('StateManager', () => {
 			stateManager.handleMultiplierChanged,
 			stateManager
 		);
-		expect(scene.game.events.on).toHaveBeenCalledWith(
-			GAME_EVENTS.GAME_OVER,
-			stateManager.handleGameRestart,
-			stateManager
-		);
 	});
 
 	describe('resetState', () => {
@@ -171,46 +166,6 @@ describe('StateManager', () => {
 			stateManager.handleGameOver();
 
 			expect(stateManager.state.gameOver).toBe(true);
-		});
-	});
-
-	describe('handleGameRestart', () => {
-		it('should reset state when data.reset is true', () => {
-			scene.player = null;
-			const resetSpy = vi.spyOn(stateManager, 'resetState');
-			const data = { reset: true };
-
-			stateManager.handleGameRestart(data);
-
-			expect(resetSpy).toHaveBeenCalled();
-		});
-
-		it('should reset player when data.reset is true and player exists', () => {
-			const mockPlayer = {
-				reset: vi.fn(),
-			};
-			scene.player = mockPlayer;
-			const data = { reset: true };
-
-			stateManager.handleGameRestart(data);
-
-			expect(mockPlayer.reset).toHaveBeenCalled();
-		});
-
-		it('should not reset if data.reset is false', () => {
-			const resetSpy = vi.spyOn(stateManager, 'resetState');
-			const data = { reset: false };
-
-			stateManager.handleGameRestart(data);
-
-			expect(resetSpy).not.toHaveBeenCalled();
-		});
-
-		it('should not throw error if player does not exist during reset', () => {
-			scene.player = null;
-			const data = { reset: true };
-
-			expect(() => stateManager.handleGameRestart(data)).not.toThrow();
 		});
 	});
 });

@@ -11,6 +11,11 @@ export class HudScene extends Phaser.Scene {
 	constructor() {
 		super({ key: 'HudScene' });
 
+		this.INITIAL_HEALTH = 100;
+		this.PADDING = 20;
+	}
+
+	init() {
 		this.uiElements = {};
 		this.healthBar = null;
 		this.fpsDisplay = null;
@@ -22,9 +27,8 @@ export class HudScene extends Phaser.Scene {
 		this.currentAmmo = null;
 		this.currentMaxAmmo = null;
 		this.currentMultiplier = 1;
-		this.INITIAL_HEALTH = 100;
-		this.PADDING = 20;
 	}
+
 	create() {
 		this.setupUI();
 		this.setupEventListeners();
@@ -73,6 +77,18 @@ export class HudScene extends Phaser.Scene {
 		const barY = scoreY + this.uiElements.scoreText.height + 8;
 		this.comboTimerBar = new TimerBar(this, barX, barY, 0, barWidth, barHeight);
 		this.comboTimerBar.setVisible(false);
+
+		this.syncWithGame();
+		this.events.once('shutdown', this.shutdown, this);
+	}
+
+	syncWithGame() {
+		const { waveManager, weaponManager } = this.scene.get('GameScene');
+		const weapon = weaponManager.currentWeapon;
+
+		this.updateWave({ waveNumber: waveManager.currentWave });
+		this.updateWeapon({ weapon });
+		this.updateAmmo({ ammo: weapon.getAmmoCount(), maxAmmo: weapon.maxUsages });
 	}
 
 	setupUI() {
@@ -112,7 +128,6 @@ export class HudScene extends Phaser.Scene {
 		this.game.events.on(GAME_EVENTS.WEAPON_AMMO_CHANGED, this.updateAmmo, this);
 		this.game.events.on(GAME_EVENTS.HEALTH_CHANGED, this.handleHealthChanged, this);
 		this.game.events.on(GAME_EVENTS.SHIELD_CHANGED, this.updateShield, this);
-		this.game.events.on(GAME_EVENTS.GAME_OVER, this.handleGameRestart, this);
 	}
 
 	update() {
@@ -235,25 +250,6 @@ export class HudScene extends Phaser.Scene {
 		const centerY = this.healthBar.y + this.healthBar.height / 2;
 		this.uiElements.healthValueText.setText(`${currentHealth}/${maxHealth}`);
 		this.uiElements.healthValueText.setPosition(centerX, centerY);
-	}
-
-	handleGameRestart(data) {
-		if (data && data.reset) {
-			this.healthBar.resetToFull();
-			this.updateHealthText();
-			this.currentScore = 0;
-			this.currentWave = 1;
-			this.currentAmmo = null;
-			this.currentMaxAmmo = null;
-			this.currentMultiplier = 1;
-			this.renderScoreText();
-			this.renderWaveText();
-			this.renderWeaponAmmoText();
-			this.uiElements.shieldText.setVisible(false);
-			this.uiElements.multiplierText.setVisible(false);
-			this.tweens.killTweensOf(this.uiElements.multiplierText);
-			this.comboTimerBar.setVisible(false);
-		}
 	}
 
 	renderScoreText() {
@@ -388,7 +384,7 @@ export class HudScene extends Phaser.Scene {
 		});
 	}
 
-	destroy() {
+	shutdown() {
 		this.game.events.off(GAME_EVENTS.SCORE_CHANGED, this.updateScore, this);
 		this.game.events.off(GAME_EVENTS.MULTIPLIER_CHANGED, this.updateMultiplier, this);
 		this.game.events.off(GAME_EVENTS.WAVE_STARTED, this.updateWave, this);
@@ -396,8 +392,5 @@ export class HudScene extends Phaser.Scene {
 		this.game.events.off(GAME_EVENTS.WEAPON_AMMO_CHANGED, this.updateAmmo, this);
 		this.game.events.off(GAME_EVENTS.HEALTH_CHANGED, this.handleHealthChanged, this);
 		this.game.events.off(GAME_EVENTS.SHIELD_CHANGED, this.updateShield, this);
-		this.game.events.off(GAME_EVENTS.GAME_OVER, this.handleGameRestart, this);
-		this.comboTimerBar.destroy();
-		super.destroy();
 	}
 }

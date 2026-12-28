@@ -260,24 +260,6 @@ describe('Player', () => {
 		});
 	});
 
-	describe('reset', () => {
-		it('should reset player to default values', () => {
-			player.health = 50;
-			player.maxHealth = 150;
-			player.shield = 20;
-			player.immunity = true;
-			player.setAlpha = vi.fn();
-
-			player.reset();
-
-			expect(player.health).toBe(100);
-			expect(player.maxHealth).toBe(100);
-			expect(player.shield).toBe(0);
-			expect(player.immunity).toBe(false);
-			expect(player.setAlpha).toHaveBeenCalledWith(1);
-		});
-	});
-
 	describe('playHitEffect', () => {
 		it('should create a tween for hit effect', () => {
 			player.playHitEffect(1000);

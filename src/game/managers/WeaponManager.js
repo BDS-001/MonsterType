@@ -34,7 +34,6 @@ export default class WeaponManager extends BaseManager {
 		this.subscribe(GAME_EVENTS.RANDOM_WEAPON_REQUESTED, this.handleRandomWeaponRequest);
 		this.subscribe('weapon:ammo_empty', this.handleAmmoEmpty);
 		this.subscribe(GAME_EVENTS.WEAPON_AMMO_CHANGED, this.handleAmmoChanged);
-		this.subscribeGame(GAME_EVENTS.GAME_OVER, this.handleGameRestart);
 	}
 
 	equipWeapon(weaponType) {
@@ -84,12 +83,6 @@ export default class WeaponManager extends BaseManager {
 
 	handleAmmoChanged(data) {
 		this.emitGame(GAME_EVENTS.WEAPON_AMMO_CHANGED, data);
-	}
-
-	handleGameRestart(data) {
-		if (data && data.reset) {
-			this.equipWeapon(this.STARTER_WEAPON);
-		}
 	}
 
 	update(delta) {

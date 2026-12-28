@@ -85,11 +85,6 @@ describe('WeaponManager', () => {
 			weaponManager.handleAmmoChanged,
 			weaponManager
 		);
-		expect(scene.game.events.on).toHaveBeenCalledWith(
-			GAME_EVENTS.GAME_OVER,
-			weaponManager.handleGameRestart,
-			weaponManager
-		);
 	});
 
 	describe('equipWeapon', () => {
@@ -213,43 +208,6 @@ describe('WeaponManager', () => {
 			const data = { ammo: 5, maxAmmo: 10 };
 			weaponManager.handleAmmoChanged(data);
 			expect(scene.game.events.emit).toHaveBeenCalledWith(GAME_EVENTS.WEAPON_AMMO_CHANGED, data);
-		});
-	});
-
-	describe('handleGameRestart', () => {
-		it('should equip starter weapon when reset is true', () => {
-			weaponManager.equipWeapon('minigun');
-			const equipSpy = vi.spyOn(weaponManager, 'equipWeapon');
-			const data = { reset: true };
-
-			weaponManager.handleGameRestart(data);
-
-			expect(equipSpy).toHaveBeenCalledWith('pistol');
-			expect(weaponManager.currentWeapon.name).toBe('Pistol');
-		});
-
-		it('should not equip starter weapon when reset is false', () => {
-			weaponManager.equipWeapon('shotgun');
-			const equipSpy = vi.spyOn(weaponManager, 'equipWeapon');
-			const data = { reset: false };
-
-			weaponManager.handleGameRestart(data);
-
-			expect(equipSpy).not.toHaveBeenCalled();
-			expect(weaponManager.currentWeapon.name).toBe('Shotgun');
-		});
-
-		it('should not throw error when data is undefined', () => {
-			expect(() => weaponManager.handleGameRestart(undefined)).not.toThrow();
-		});
-
-		it('should not equip starter weapon when data is undefined', () => {
-			weaponManager.equipWeapon('crossbow');
-			const equipSpy = vi.spyOn(weaponManager, 'equipWeapon');
-
-			weaponManager.handleGameRestart(undefined);
-
-			expect(equipSpy).not.toHaveBeenCalled();
 		});
 	});
 
