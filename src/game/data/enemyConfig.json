@@ -1,6 +1,7 @@
 {
 	"zombie": {
 		"moveSpeed": 40,
+		"frameDuration": 220,
 		"knockback": 40,
 		"wordCategory": "easy",
 		"dropTable": [
@@ -12,6 +13,7 @@
 	},
 	"ghost": {
 		"moveSpeed": 100,
+		"frameDuration": 160,
 		"knockback": 0,
 		"wordCategory": "veryEasy",
 		"dropTable": [
@@ -21,6 +23,7 @@
 	},
 	"mummy": {
 		"moveSpeed": 30,
+		"frameDuration": 260,
 		"knockback": 20,
 		"wordCategory": "hard",
 		"dropTable": [
@@ -31,6 +34,7 @@
 		]
 	},
 	"slime": {
+		"frameDuration": 180,
 		"knockback": 50,
 		"dropTable": [
 			{ "itemType": "SHIELD", "chance": 1 },

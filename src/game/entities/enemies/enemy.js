@@ -3,7 +3,10 @@ import wordBank from '../../data/wordbank.json';
 import { gameSettings } from '../../core/constants';
 import { GAME_EVENTS } from '../../core/GameEvents';
 
+const WALK_FRAMES = 4;
+
 const defaultOptions = {
+	frameDuration: 200,
 	moveSpeed: 50,
 	knockback: 10,
 	wordCategory: 'easy',
@@ -32,6 +35,8 @@ export default class Enemy extends TypedEntity {
 		this.displayedWord = this.word;
 		this.isKnockedBack = false;
 		this.statusEffects = {};
+		this.frameDuration = enemyOptions.frameDuration;
+		this.animationTime = Math.random() * this.frameDuration * WALK_FRAMES;
 
 		this.setScale(enemyOptions.scale ?? gameSettings.SPRITE_SCALE);
 		this.scene.physics.add.existing(this);
@@ -104,10 +109,17 @@ export default class Enemy extends TypedEntity {
 		this.scene.physics.moveToObject(this, this.scene.player, speed);
 	}
 
+	animate(delta) {
+		const speed = this.statusEffects.freeze?.speedMultiplier ?? 1;
+		this.animationTime += delta * speed;
+		this.setFrame(Math.floor(this.animationTime / this.frameDuration) % WALK_FRAMES);
+	}
+
 	update(delta) {
 		if (this.isDestroyed) return;
 
 		this.updateStatusEffects();
+		this.animate(delta);
 		this.moveEnemy(delta);
 		this.updateTextPositions();
 	}

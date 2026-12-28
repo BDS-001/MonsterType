@@ -22,6 +22,7 @@ vi.mock('../typedEntity', () => ({
 		setTint() {}
 		clearTint() {}
 		setVelocity() {}
+		setFrame() {}
 	},
 }));
 
@@ -293,6 +294,27 @@ describe('Enemy', () => {
 			enemy.moveEnemy(16);
 
 			expect(mockScene.physics.moveToObject).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('animate', () => {
+		beforeEach(() => {
+			enemy = new Enemy(mockScene, 200, 200, 'enemy1', 'zombie', { frameDuration: 100 });
+			enemy.animationTime = 0;
+			enemy.setFrame = vi.fn();
+		});
+
+		it('should step through the walk frames and loop', () => {
+			[100, 100, 100, 100].forEach((delta) => enemy.animate(delta));
+
+			expect(enemy.setFrame.mock.calls).toEqual([[1], [2], [3], [0]]);
+		});
+
+		it('should animate slower while frozen', () => {
+			enemy.statusEffects.freeze = { speedMultiplier: 0.5 };
+			enemy.animate(100);
+
+			expect(enemy.setFrame).toHaveBeenLastCalledWith(0);
 		});
 	});
 

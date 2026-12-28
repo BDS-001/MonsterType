@@ -23,11 +23,13 @@ export default class GameScene extends Phaser.Scene {
 	}
 
 	preload() {
+		const enemyFrame = { frameWidth: 32, frameHeight: 32 };
+
 		this.load.image('player', 'assets/players/player.png');
-		this.load.image('zombie', 'assets/enemies/zombie.png');
-		this.load.image('ghost', 'assets/enemies/ghost.png');
-		this.load.image('mummy', 'assets/enemies/mummy.png');
-		this.load.image('slime', 'assets/enemies/slime.png');
+		this.load.spritesheet('zombie', 'assets/enemies/zombieWalk.png', enemyFrame);
+		this.load.spritesheet('ghost', 'assets/enemies/ghostWalk.png', enemyFrame);
+		this.load.spritesheet('mummy', 'assets/enemies/mummyWalk.png', enemyFrame);
+		this.load.spritesheet('slime', 'assets/enemies/slimeWalk.png', enemyFrame);
 		this.load.image('grass', 'assets/environment/grass.png');
 		this.load.image('basicShot', 'assets/weapons/basicShot.png');
 		this.load.image('arrowShot', 'assets/weapons/arrow.png');

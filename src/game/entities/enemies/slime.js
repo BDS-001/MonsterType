@@ -11,6 +11,7 @@ export default class Slime extends Enemy {
 		const slimeOptions = {
 			moveSpeed: difficultyData.moveSpeed,
 			knockback: enemyConfig.slime.knockback,
+			frameDuration: enemyConfig.slime.frameDuration,
 			wordCategory: difficultyData.difficulty,
 			scale: config.scale ?? difficultyData.scale,
 			dropTable: enemyConfig.slime.dropTable,
