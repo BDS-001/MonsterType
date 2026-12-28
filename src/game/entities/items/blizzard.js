@@ -13,9 +13,9 @@ export default class Blizzard extends Item {
 			config: {
 				duration: this.config.duration,
 				speedMultiplier: this.config.speedMultiplier,
-				onEnemySpawn: (enemy) => {
+				onEnemySpawn: (enemy, duration = this.config.duration) => {
 					enemy.applyStatusEffect('freeze', {
-						duration: this.config.duration,
+						duration,
 						speedMultiplier: this.config.speedMultiplier,
 					});
 				},

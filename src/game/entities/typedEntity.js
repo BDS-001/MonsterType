@@ -3,6 +3,8 @@ import { TEXT_STYLES } from '../config/fontConfig.js';
 import { applyTextShadow } from '../util/textEffects.js';
 import { spawnFloatingText } from '../util/floatingText.js';
 
+const LOCKED_WORD_COLOR = '#ffd54f';
+
 export default class TypedEntity extends Phaser.Physics.Arcade.Image {
 	constructor(scene, x, y, texture, word = '', id = null) {
 		super(scene, x, y, texture);
@@ -33,12 +35,20 @@ export default class TypedEntity extends Phaser.Physics.Arcade.Image {
 		this.healthText.setPosition(this.x, this.y - 30);
 	}
 
+	isTargetable() {
+		return this.active && !this.isDying && this.hitIndex < this.word.length;
+	}
+
 	takeDamage(damage = 1) {
 		if (this.isDestroyed) return;
 
 		this.hitIndex = Math.min(this.hitIndex + damage, this.word.length);
 		this.hitEffect(damage);
 		this.updateDisplay();
+	}
+
+	setLocked(locked) {
+		this.healthText.setColor(locked ? LOCKED_WORD_COLOR : TEXT_STYLES.ENTITY_WORD.fill);
 	}
 
 	updateDisplay() {

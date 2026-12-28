@@ -43,10 +43,6 @@ export default class WeaponManager extends BaseManager {
 			return false;
 		}
 
-		if (this.currentWeapon) {
-			this.currentWeapon.removeEventListeners();
-		}
-
 		this.currentWeapon = new WeaponClass();
 		this.currentWeapon.setScene(this.scene);
 
@@ -66,10 +62,10 @@ export default class WeaponManager extends BaseManager {
 	handleTypingInput(key) {
 		if (!this.currentWeapon) return;
 
-		this.emit(GAME_EVENTS.WEAPON_READY_TO_FIRE, {
-			key,
-			weapon: this.currentWeapon,
-		});
+		const target = this.scene.targetManager.select(key);
+		if (target) {
+			this.currentWeapon.fire(target, this.scene.player);
+		}
 	}
 
 	handleRandomWeaponRequest() {

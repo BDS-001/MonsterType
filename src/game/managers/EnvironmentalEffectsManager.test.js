@@ -159,6 +159,45 @@ describe('EnvironmentalEffectsManager', () => {
 		});
 	});
 
+	describe('reactivating a running effect', () => {
+		const createTimer = () => ({ remove: vi.fn(), getRemaining: vi.fn(() => 1200) });
+
+		it('should cancel the previous effect and expiry timers', () => {
+			const firstExpiry = createTimer();
+			const secondExpiry = createTimer();
+			scene.time.delayedCall.mockReturnValueOnce(firstExpiry).mockReturnValueOnce(secondExpiry);
+			const firstTimer = createTimer();
+			const secondTimer = createTimer();
+
+			manager.activateEffect({
+				effectType: 'thunderstorm',
+				duration: 5000,
+				config: { timer: firstTimer },
+			});
+			manager.activateEffect({
+				effectType: 'thunderstorm',
+				duration: 5000,
+				config: { timer: secondTimer },
+			});
+
+			expect(firstTimer.remove).toHaveBeenCalled();
+			expect(firstExpiry.remove).toHaveBeenCalled();
+			expect(secondTimer.remove).not.toHaveBeenCalled();
+			expect(secondExpiry.remove).not.toHaveBeenCalled();
+		});
+
+		it('should give late enemies only the time that is left', () => {
+			scene.time.delayedCall.mockReturnValueOnce(createTimer());
+			const config = { onEnemySpawn: vi.fn() };
+			manager.activateEffect({ effectType: 'blizzard', duration: 5000, config });
+			const enemy = { id: 1 };
+
+			manager.applyEffectsToEnemy(enemy);
+
+			expect(config.onEnemySpawn).toHaveBeenCalledWith(enemy, 1200);
+		});
+	});
+
 	describe('deactivateEffect', () => {
 		it('should remove overlay for effect', () => {
 			const removeOverlaySpy = vi.spyOn(manager, 'removeOverlay');
@@ -391,8 +430,8 @@ describe('EnvironmentalEffectsManager', () => {
 
 			manager.applyEffectsToEnemy(mockEnemy);
 
-			expect(config1.onEnemySpawn).toHaveBeenCalledWith(mockEnemy);
-			expect(config2.onEnemySpawn).toHaveBeenCalledWith(mockEnemy);
+			expect(config1.onEnemySpawn).toHaveBeenCalledWith(mockEnemy, undefined);
+			expect(config2.onEnemySpawn).toHaveBeenCalledWith(mockEnemy, undefined);
 		});
 
 		it('should not throw if effect has no onEnemySpawn', () => {

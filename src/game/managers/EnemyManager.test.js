@@ -74,7 +74,9 @@ describe('EnemyManager', () => {
 	describe('spawnEnemyType', () => {
 		it('should spawn enemy at specified coordinates', () => {
 			const mockEnemy = { isDestroyed: false };
-			const EnemyClass = vi.fn(() => mockEnemy);
+			const EnemyClass = vi.fn(function () {
+				return mockEnemy;
+			});
 
 			enemyManager.spawnEnemyType(EnemyClass, 1, { x: 100, y: 200 });
 
@@ -85,7 +87,9 @@ describe('EnemyManager', () => {
 
 		it('should spawn enemy at edge position when no coordinates provided', () => {
 			const mockEnemy = { isDestroyed: false };
-			const EnemyClass = vi.fn(() => mockEnemy);
+			const EnemyClass = vi.fn(function () {
+				return mockEnemy;
+			});
 
 			vi.spyOn(Math, 'random').mockReturnValue(0.5);
 			vi.spyOn(Math, 'floor').mockReturnValue(0);
@@ -99,7 +103,14 @@ describe('EnemyManager', () => {
 		it('should spawn multiple enemies', () => {
 			const mockEnemy1 = { isDestroyed: false };
 			const mockEnemy2 = { isDestroyed: false };
-			const EnemyClass = vi.fn().mockReturnValueOnce(mockEnemy1).mockReturnValueOnce(mockEnemy2);
+			const EnemyClass = vi
+				.fn()
+				.mockImplementationOnce(function () {
+					return mockEnemy1;
+				})
+				.mockImplementationOnce(function () {
+					return mockEnemy2;
+				});
 
 			enemyManager.spawnEnemyType(EnemyClass, 2, { x: 100, y: 100 });
 
@@ -110,7 +121,9 @@ describe('EnemyManager', () => {
 		});
 
 		it('should increment enemy ID for each spawn', () => {
-			const EnemyClass = vi.fn(() => ({ isDestroyed: false }));
+			const EnemyClass = vi.fn(function () {
+				return { isDestroyed: false };
+			});
 
 			enemyManager.spawnEnemyType(EnemyClass, 1, { x: 100, y: 100 });
 			expect(enemyManager.currentEnemyId).toBe(1);
@@ -121,7 +134,9 @@ describe('EnemyManager', () => {
 
 		it('should apply environmental effects to spawned enemy', () => {
 			const mockEnemy = { isDestroyed: false };
-			const EnemyClass = vi.fn(() => mockEnemy);
+			const EnemyClass = vi.fn(function () {
+				return mockEnemy;
+			});
 
 			enemyManager.spawnEnemyType(EnemyClass, 1, { x: 100, y: 100 });
 

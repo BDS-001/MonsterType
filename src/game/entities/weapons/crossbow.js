@@ -1,11 +1,9 @@
 import Weapon from './weapon.js';
-import { GAME_EVENTS } from '../../core/GameEvents.js';
 import { getDamageableEnemiesInRadius } from '../../util/physicsUtils.js';
 
 export default class Crossbow extends Weapon {
 	constructor() {
 		super('Crossbow', 'Fires bolts that ricochet between multiple enemies', {
-			maxTargets: 1,
 			attackAnimation: 'crossbow',
 			maxUsages: 40,
 		});
@@ -13,39 +11,28 @@ export default class Crossbow extends Weapon {
 		this.range = 300;
 	}
 
-	emitShot() {}
+	findExtraTargets(primaryTarget) {
+		const visited = new Set([primaryTarget]);
+		const chain = [];
+		let from = primaryTarget;
 
-	shotEffect(primaryTarget) {
-		const player = this.scene.player;
-		if (!player) return;
+		while (chain.length < this.ricochetCount) {
+			from = this.findClosestTarget(from.x, from.y, visited);
+			if (!from) break;
 
-		primaryTarget.takeDamage();
-		this.scene.events.emit(GAME_EVENTS.WEAPON_FIRED, {
-			target: primaryTarget,
-			weapon: this,
-			originX: player.x,
-			originY: player.y,
-		});
+			visited.add(from);
+			chain.push(from);
+		}
 
-		this.ricochet(primaryTarget.x, primaryTarget.y, new Set([primaryTarget]), this.ricochetCount);
+		return chain;
 	}
 
-	ricochet(fromX, fromY, visited, remaining) {
-		if (remaining === 0) return;
-
-		const nextTarget = this.findClosestTarget(fromX, fromY, visited);
-		if (!nextTarget) return;
-
-		nextTarget.takeDamage();
-		this.scene.events.emit(GAME_EVENTS.WEAPON_FIRED, {
-			target: nextTarget,
-			weapon: this,
-			originX: fromX,
-			originY: fromY,
+	emitShot(targets, origin) {
+		let from = origin;
+		targets.forEach((target) => {
+			this.emitProjectile(target, from);
+			from = target;
 		});
-
-		visited.add(nextTarget);
-		this.ricochet(nextTarget.x, nextTarget.y, visited, remaining - 1);
 	}
 
 	findClosestTarget(fromX, fromY, visited) {

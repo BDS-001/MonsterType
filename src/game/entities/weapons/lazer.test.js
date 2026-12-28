@@ -13,15 +13,21 @@ vi.mock('./weapon.js', () => ({
 			this.description = description;
 			this.config = config;
 		}
+
+		emitProjectile(target, origin, details = {}) {
+			this.scene.events.emit('WEAPON_FIRED', {
+				target,
+				weapon: this,
+				originX: origin.x,
+				originY: origin.y,
+				...details,
+			});
+		}
 	},
 }));
 
 vi.mock('../../util/physicsUtils.js', () => ({
 	getDamageableEnemiesInRadius: vi.fn(),
-}));
-
-vi.mock('../../core/GameEvents.js', () => ({
-	GAME_EVENTS: { WEAPON_FIRED: 'WEAPON_FIRED' },
 }));
 
 describe('LazerGun', () => {
@@ -49,23 +55,13 @@ describe('LazerGun', () => {
 		expect(lazer.name).toBe('Lazer Gun');
 		expect(lazer.lazerLength).toBe(1500);
 		expect(lazer.lazerWidth).toBe(60);
-		expect(lazer.config.maxTargets).toBe(1);
 		expect(lazer.config.maxUsages).toBe(20);
 	});
 
-	it('should damage primary target on shot', () => {
-		getDamageableEnemiesInRadius.mockReturnValue([]);
+	it('should draw one beam at the primary target', () => {
+		lazer.emitShot([mockTarget, { x: 250, y: 100 }], mockPlayer);
 
-		lazer.shotEffect(mockTarget);
-
-		expect(mockTarget.takeDamage).toHaveBeenCalledTimes(1);
-	});
-
-	it('should emit weapon fired event with correct data', () => {
-		getDamageableEnemiesInRadius.mockReturnValue([]);
-
-		lazer.shotEffect(mockTarget);
-
+		expect(mockScene.events.emit).toHaveBeenCalledTimes(1);
 		expect(mockScene.events.emit).toHaveBeenCalledWith('WEAPON_FIRED', {
 			target: mockTarget,
 			weapon: lazer,
@@ -76,49 +72,12 @@ describe('LazerGun', () => {
 		});
 	});
 
-	it('should damage enemies in line with laser', () => {
-		const enemyInLine = {
-			id: 'enemy2',
-			x: 250,
-			y: 100,
-			takeDamage: vi.fn(),
-		};
+	it('should pick enemies in line with the laser', () => {
+		const inLine = { x: 250, y: 100 };
+		const outOfLine = { x: 250, y: 200 };
+		const behind = { x: 50, y: 100 };
+		getDamageableEnemiesInRadius.mockReturnValue([mockTarget, inLine, outOfLine, behind]);
 
-		const enemyOutOfLine = {
-			id: 'enemy3',
-			x: 250,
-			y: 200,
-			takeDamage: vi.fn(),
-		};
-
-		getDamageableEnemiesInRadius.mockReturnValue([mockTarget, enemyInLine, enemyOutOfLine]);
-
-		lazer.shotEffect(mockTarget);
-
-		expect(enemyInLine.takeDamage).toHaveBeenCalled();
-		expect(enemyOutOfLine.takeDamage).not.toHaveBeenCalled();
-	});
-
-	it('should not damage primary target twice', () => {
-		getDamageableEnemiesInRadius.mockReturnValue([mockTarget]);
-
-		lazer.shotEffect(mockTarget);
-
-		expect(mockTarget.takeDamage).toHaveBeenCalledTimes(1);
-	});
-
-	it('should not damage enemies behind player', () => {
-		const enemyBehind = {
-			id: 'enemy4',
-			x: 50,
-			y: 100,
-			takeDamage: vi.fn(),
-		};
-
-		getDamageableEnemiesInRadius.mockReturnValue([mockTarget, enemyBehind]);
-
-		lazer.shotEffect(mockTarget);
-
-		expect(enemyBehind.takeDamage).not.toHaveBeenCalled();
+		expect(lazer.findExtraTargets(mockTarget)).toEqual([inLine]);
 	});
 });

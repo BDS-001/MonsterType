@@ -1,4 +1,5 @@
 import { GAME_EVENTS } from '../../core/GameEvents.js';
+import { getTargetables, sortByDistance } from '../../util/targeting.js';
 
 export default class Weapon {
 	constructor(name, description, options = {}) {
@@ -13,35 +14,39 @@ export default class Weapon {
 
 	setScene(scene) {
 		this.scene = scene;
-		this.setupEventListeners();
 	}
 
-	setupEventListeners() {
-		this.scene.events.on(GAME_EVENTS.TARGETS_SELECTED, this.handleTargetsSelected, this);
+	fire(target, origin) {
+		if (!this.hasAmmo()) return;
+
+		const targets = [target, ...this.findExtraTargets(target, origin)];
+		this.spendAmmo();
+		targets.forEach((each) => each.takeDamage());
+		this.emitShot(targets, origin);
 	}
 
-	removeEventListeners() {
-		this.scene.events.off(GAME_EVENTS.TARGETS_SELECTED, this.handleTargetsSelected, this);
+	findExtraTargets(primaryTarget, origin) {
+		if (this.maxTargets <= 1) return [];
+
+		const others = getTargetables(this.scene).filter((target) => target !== primaryTarget);
+		return sortByDistance(others, origin).slice(0, this.maxTargets - 1);
 	}
 
-	fire() {
-		return true;
+	emitShot(targets, origin) {
+		targets.forEach((target) => this.emitProjectile(target, origin));
 	}
 
-	handleTargetsSelected(weaponFireData) {
-		if (weaponFireData.weapon !== this) return;
-		this.performFiring(weaponFireData);
-	}
-
-	performFiring(weaponFireData) {
-		if (this.currentUsages === 0) return;
-
-		const { targets, originX, originY } = weaponFireData;
-		targets.forEach((target) => {
-			this.shotEffect(target);
-			this.emitShot(target, originX, originY);
+	emitProjectile(target, origin, details = {}) {
+		this.scene.events.emit(GAME_EVENTS.WEAPON_FIRED, {
+			target,
+			weapon: this,
+			originX: origin.x,
+			originY: origin.y,
+			...details,
 		});
+	}
 
+	spendAmmo() {
 		if (this.maxUsages <= 0) return;
 
 		this.currentUsages--;
@@ -55,10 +60,6 @@ export default class Weapon {
 		}
 	}
 
-	emitShot(target, originX, originY) {
-		this.scene.events.emit(GAME_EVENTS.WEAPON_FIRED, { target, weapon: this, originX, originY });
-	}
-
 	onAmmoEmpty() {
 		this.scene.events.emit('weapon:ammo_empty', { weapon: this });
 	}
@@ -69,9 +70,5 @@ export default class Weapon {
 
 	getAmmoCount() {
 		return this.maxUsages === -1 ? -1 : this.currentUsages;
-	}
-
-	shotEffect(target) {
-		target.takeDamage();
 	}
 }

@@ -18,7 +18,9 @@ export default class EnvironmentalEffectsManager extends BaseManager {
 	}
 
 	activateEffect({ effectType, duration, config }) {
-		this.activeEffects.set(effectType, { config });
+		this.cancelTimers(effectType);
+		const effect = { config };
+		this.activeEffects.set(effectType, effect);
 		const enemies = this.scene.enemyManager.getEnemies().getChildren();
 		enemies.forEach((enemy) => {
 			if (!enemy.isDestroyed) {
@@ -28,16 +30,19 @@ export default class EnvironmentalEffectsManager extends BaseManager {
 
 		this.effectHandlers[effectType]?.();
 
-		this.scene.time.delayedCall(duration, () => {
+		effect.expiry = this.scene.time.delayedCall(duration, () => {
 			this.deactivateEffect(effectType);
 		});
 	}
 
-	deactivateEffect(effectType) {
+	cancelTimers(effectType) {
 		const effect = this.activeEffects.get(effectType);
-		if (effect?.config?.timer) {
-			effect.config.timer.remove();
-		}
+		effect?.config.timer?.remove();
+		effect?.expiry?.remove();
+	}
+
+	deactivateEffect(effectType) {
+		this.cancelTimers(effectType);
 		this.removeOverlay(effectType);
 		this.activeEffects.delete(effectType);
 	}
@@ -132,8 +137,8 @@ export default class EnvironmentalEffectsManager extends BaseManager {
 	}
 
 	applyEffectsToEnemy(enemy) {
-		for (const [effectType, effect] of this.activeEffects) {
-			effect.config.onEnemySpawn?.(enemy);
+		for (const effect of this.activeEffects.values()) {
+			effect.config.onEnemySpawn?.(enemy, effect.expiry?.getRemaining());
 		}
 	}
 

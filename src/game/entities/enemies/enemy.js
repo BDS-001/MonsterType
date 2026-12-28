@@ -54,6 +54,10 @@ export default class Enemy extends TypedEntity {
 		);
 	}
 
+	isTargetable() {
+		return super.isTargetable() && this.isEnemyOnScreen();
+	}
+
 	knockbackEnemy() {
 		if (this.isDestroyed || this.knockback === 0) return;
 

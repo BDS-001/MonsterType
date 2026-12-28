@@ -19,7 +19,7 @@ const createMockWeapon = (name, maxUsages = -1) => {
 			this.name = name;
 			this.maxUsages = maxUsages;
 			this.setScene = vi.fn();
-			this.removeEventListeners = vi.fn();
+			this.fire = vi.fn();
 			this.update = vi.fn();
 			this.getAmmoCount = vi.fn(() => maxUsages);
 		}
@@ -99,12 +99,6 @@ describe('WeaponManager', () => {
 			expect(weaponManager.currentWeapon.setScene).toHaveBeenCalledWith(scene);
 		});
 
-		it('should remove event listeners from previous weapon', () => {
-			const firstWeapon = weaponManager.currentWeapon;
-			weaponManager.equipWeapon('minigun');
-			expect(firstWeapon.removeEventListeners).toHaveBeenCalled();
-		});
-
 		it('should emit WEAPON_EQUIPPED event with correct data', () => {
 			weaponManager.equipWeapon('dualPistols');
 			expect(scene.game.events.emit).toHaveBeenCalledWith(
@@ -150,26 +144,34 @@ describe('WeaponManager', () => {
 	});
 
 	describe('handleTypingInput', () => {
-		it('should emit WEAPON_READY_TO_FIRE event with key and weapon', () => {
-			const key = 'a';
-			weaponManager.handleTypingInput(key);
-			expect(scene.events.emit).toHaveBeenCalledWith(
-				GAME_EVENTS.WEAPON_READY_TO_FIRE,
-				expect.objectContaining({
-					key: 'a',
-					weapon: weaponManager.currentWeapon,
-				})
-			);
+		beforeEach(() => {
+			scene.targetManager = { select: vi.fn() };
 		});
 
-		it('should not emit event if no current weapon', () => {
-			weaponManager.currentWeapon = null;
-			scene.events.emit.mockClear();
+		it('should fire the current weapon at the selected target', () => {
+			const target = { word: 'apple' };
+			scene.targetManager.select.mockReturnValue(target);
+
 			weaponManager.handleTypingInput('a');
-			expect(scene.events.emit).not.toHaveBeenCalledWith(
-				GAME_EVENTS.WEAPON_READY_TO_FIRE,
-				expect.anything()
-			);
+
+			expect(scene.targetManager.select).toHaveBeenCalledWith('a');
+			expect(weaponManager.currentWeapon.fire).toHaveBeenCalledWith(target, scene.player);
+		});
+
+		it('should not fire without a target', () => {
+			scene.targetManager.select.mockReturnValue(null);
+
+			weaponManager.handleTypingInput('a');
+
+			expect(weaponManager.currentWeapon.fire).not.toHaveBeenCalled();
+		});
+
+		it('should do nothing without a weapon', () => {
+			weaponManager.currentWeapon = null;
+
+			weaponManager.handleTypingInput('a');
+
+			expect(scene.targetManager.select).not.toHaveBeenCalled();
 		});
 	});
 

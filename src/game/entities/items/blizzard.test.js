@@ -41,7 +41,7 @@ describe('Blizzard', () => {
 
 	it('should initialize with correct properties', () => {
 		expect(blizzard.itemType).toBe('BLIZZARD');
-		expect(blizzard.spriteKey).toBe('item-sprite');
+		expect(blizzard.spriteKey).toBe('blizzard');
 	});
 
 	it('should emit environmental effect event on kill', () => {
@@ -81,6 +81,19 @@ describe('Blizzard', () => {
 
 		expect(mockEnemy.applyStatusEffect).toHaveBeenCalledWith('freeze', {
 			duration: 5000,
+			speedMultiplier: 0.5,
+		});
+	});
+
+	it('should freeze late enemies only for the time given', () => {
+		blizzard.onKill();
+		const { onEnemySpawn } = mockScene.events.emit.mock.calls[0][1].config;
+		const mockEnemy = { applyStatusEffect: vi.fn() };
+
+		onEnemySpawn(mockEnemy, 1200);
+
+		expect(mockEnemy.applyStatusEffect).toHaveBeenCalledWith('freeze', {
+			duration: 1200,
 			speedMultiplier: 0.5,
 		});
 	});

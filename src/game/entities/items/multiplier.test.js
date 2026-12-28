@@ -41,7 +41,7 @@ describe('Multiplier', () => {
 
 	it('should initialize with correct properties', () => {
 		expect(multiplier.itemType).toBe('MULTIPLIER');
-		expect(multiplier.spriteKey).toBe('item-sprite');
+		expect(multiplier.spriteKey).toBe('scoreMultiplier');
 	});
 
 	it('should emit multiplier boost event on kill', () => {

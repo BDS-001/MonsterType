@@ -1,299 +1,152 @@
-import { createMockScene } from '../../../test-utils/scene.mock.js';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import Weapon from './weapon.js';
+import { createMockScene } from '../../../test-utils/scene.mock.js';
 import { GAME_EVENTS } from '../../core/GameEvents.js';
 
 describe('Weapon', () => {
 	let weapon;
-	let mockScene;
+	let scene;
+	let target;
+	const origin = { x: 100, y: 200 };
 
 	beforeEach(() => {
-		mockScene = createMockScene();
-
-		weapon = new Weapon('Test Weapon', 'A test weapon description', {
-			maxTargets: 2,
-			attackAnimation: 'basic',
-			maxUsages: 10,
-		});
+		scene = createMockScene();
+		target = { takeDamage: vi.fn() };
+		weapon = new Weapon('Test Weapon', 'A test weapon description', { maxUsages: 10 });
+		weapon.setScene(scene);
 	});
 
-	describe('constructor', () => {
-		it('should initialize with correct properties', () => {
-			expect(weapon.name).toBe('Test Weapon');
-			expect(weapon.description).toBe('A test weapon description');
-			expect(weapon.maxTargets).toBe(2);
-			expect(weapon.attackAnimation).toBe('basic');
-			expect(weapon.maxUsages).toBe(10);
-			expect(weapon.currentUsages).toBe(10);
-			expect(weapon.scene).toBeNull();
-		});
+	it('should use default values when options are not provided', () => {
+		const defaultWeapon = new Weapon('Default', 'Default weapon');
 
-		it('should use default values when options are not provided', () => {
-			const defaultWeapon = new Weapon('Default', 'Default weapon');
-
-			expect(defaultWeapon.maxTargets).toBe(1);
-			expect(defaultWeapon.attackAnimation).toBe('basic');
-			expect(defaultWeapon.maxUsages).toBe(-1);
-			expect(defaultWeapon.currentUsages).toBe(-1);
-		});
-	});
-
-	describe('setScene', () => {
-		it('should set the scene and setup event listeners', () => {
-			weapon.setScene(mockScene);
-
-			expect(weapon.scene).toBe(mockScene);
-			expect(mockScene.events.on).toHaveBeenCalledWith(
-				GAME_EVENTS.TARGETS_SELECTED,
-				weapon.handleTargetsSelected,
-				weapon
-			);
-		});
-	});
-
-	describe('removeEventListeners', () => {
-		it('should remove event listeners', () => {
-			weapon.setScene(mockScene);
-			weapon.removeEventListeners();
-
-			expect(mockScene.events.off).toHaveBeenCalledWith(
-				GAME_EVENTS.TARGETS_SELECTED,
-				weapon.handleTargetsSelected,
-				weapon
-			);
-		});
+		expect(defaultWeapon.maxTargets).toBe(1);
+		expect(defaultWeapon.attackAnimation).toBe('basic');
+		expect(defaultWeapon.maxUsages).toBe(-1);
+		expect(defaultWeapon.scene).toBeNull();
 	});
 
 	describe('fire', () => {
-		it('should return true', () => {
-			expect(weapon.fire()).toBe(true);
-		});
-	});
+		it('should damage the target and announce the shot', () => {
+			weapon.fire(target, origin);
 
-	describe('handleTargetsSelected', () => {
-		beforeEach(() => {
-			weapon.setScene(mockScene);
-			weapon.performFiring = vi.fn();
-		});
-
-		it('should call performFiring when weapon matches', () => {
-			const weaponFireData = {
-				weapon: weapon,
-				targets: [],
-				originX: 100,
-				originY: 200,
-			};
-
-			weapon.handleTargetsSelected(weaponFireData);
-
-			expect(weapon.performFiring).toHaveBeenCalledWith(weaponFireData);
-		});
-
-		it('should not call performFiring when weapon does not match', () => {
-			const otherWeapon = new Weapon('Other', 'Other weapon');
-			const weaponFireData = {
-				weapon: otherWeapon,
-				targets: [],
-				originX: 100,
-				originY: 200,
-			};
-
-			weapon.handleTargetsSelected(weaponFireData);
-
-			expect(weapon.performFiring).not.toHaveBeenCalled();
-		});
-	});
-
-	describe('performFiring', () => {
-		let mockTarget;
-
-		beforeEach(() => {
-			mockTarget = {
-				takeDamage: vi.fn(),
-			};
-			weapon.setScene(mockScene);
-		});
-
-		it('should not fire when ammo is empty', () => {
-			weapon.currentUsages = 0;
-			const weaponFireData = {
-				weapon: weapon,
-				targets: [mockTarget],
-				originX: 100,
-				originY: 200,
-			};
-
-			weapon.performFiring(weaponFireData);
-
-			expect(mockTarget.takeDamage).not.toHaveBeenCalled();
-		});
-
-		it('should damage all targets and emit events', () => {
-			const mockTarget2 = { takeDamage: vi.fn() };
-			const weaponFireData = {
-				weapon: weapon,
-				targets: [mockTarget, mockTarget2],
-				originX: 100,
-				originY: 200,
-			};
-
-			weapon.performFiring(weaponFireData);
-
-			expect(mockTarget.takeDamage).toHaveBeenCalledTimes(1);
-			expect(mockTarget2.takeDamage).toHaveBeenCalledTimes(1);
-			expect(mockScene.events.emit).toHaveBeenCalledWith(GAME_EVENTS.WEAPON_FIRED, {
-				target: mockTarget,
-				weapon: weapon,
-				originX: 100,
-				originY: 200,
-			});
-			expect(mockScene.events.emit).toHaveBeenCalledWith(GAME_EVENTS.WEAPON_FIRED, {
-				target: mockTarget2,
-				weapon: weapon,
+			expect(target.takeDamage).toHaveBeenCalledTimes(1);
+			expect(scene.events.emit).toHaveBeenCalledWith(GAME_EVENTS.WEAPON_FIRED, {
+				target,
+				weapon,
 				originX: 100,
 				originY: 200,
 			});
 		});
 
-		it('should decrement ammo count for limited ammo weapons', () => {
-			const weaponFireData = {
-				weapon: weapon,
-				targets: [mockTarget],
-				originX: 100,
-				originY: 200,
-			};
+		it('should damage extra targets and use one ammo', () => {
+			const extra = { takeDamage: vi.fn() };
+			weapon.findExtraTargets = () => [extra];
 
-			weapon.performFiring(weaponFireData);
+			weapon.fire(target, origin);
 
+			expect(extra.takeDamage).toHaveBeenCalledTimes(1);
 			expect(weapon.currentUsages).toBe(9);
-			expect(mockScene.events.emit).toHaveBeenCalledWith(GAME_EVENTS.WEAPON_AMMO_CHANGED, {
+			expect(scene.events.emit).toHaveBeenCalledWith(GAME_EVENTS.WEAPON_AMMO_CHANGED, {
 				ammo: 9,
 				maxAmmo: 10,
 			});
 		});
 
-		it('should not decrement ammo count for unlimited ammo weapons', () => {
-			const unlimitedWeapon = new Weapon('Unlimited', 'Unlimited ammo', {
-				maxUsages: -1,
-			});
-			unlimitedWeapon.setScene(mockScene);
+		it('should not fire without ammo', () => {
+			weapon.currentUsages = 0;
 
-			const weaponFireData = {
-				weapon: unlimitedWeapon,
-				targets: [mockTarget],
-				originX: 100,
-				originY: 200,
-			};
+			weapon.fire(target, origin);
 
-			unlimitedWeapon.performFiring(weaponFireData);
+			expect(target.takeDamage).not.toHaveBeenCalled();
+		});
 
-			expect(unlimitedWeapon.currentUsages).toBe(-1);
-			expect(mockScene.events.emit).not.toHaveBeenCalledWith(
+		it('should report empty ammo after the last shot', () => {
+			weapon.currentUsages = 1;
+
+			weapon.fire(target, origin);
+
+			expect(scene.events.emit).toHaveBeenCalledWith('weapon:ammo_empty', { weapon });
+		});
+
+		it('should not count ammo for unlimited weapons', () => {
+			const unlimited = new Weapon('Unlimited', 'Unlimited ammo');
+			unlimited.setScene(scene);
+
+			unlimited.fire(target, origin);
+
+			expect(unlimited.currentUsages).toBe(-1);
+			expect(scene.events.emit).not.toHaveBeenCalledWith(
 				GAME_EVENTS.WEAPON_AMMO_CHANGED,
 				expect.any(Object)
 			);
 		});
+	});
 
-		it('should call onAmmoEmpty when ammo reaches zero', () => {
-			weapon.currentUsages = 1;
-			weapon.onAmmoEmpty = vi.fn();
+	describe('findExtraTargets', () => {
+		const createTarget = (x, targetable = true) => ({ x, y: 0, isTargetable: () => targetable });
+		const group = (children) => ({ getChildren: () => children });
 
-			const weaponFireData = {
-				weapon: weapon,
-				targets: [mockTarget],
-				originX: 100,
-				originY: 200,
-			};
+		const setScene = (enemies, items) => {
+			weapon.setScene(
+				createMockScene({
+					enemyManager: { getEnemies: () => group(enemies) },
+					itemManager: { getItems: () => group(items) },
+				})
+			);
+		};
 
-			weapon.performFiring(weaponFireData);
+		it('should pick the nearest enemies and items whatever their letters', () => {
+			const primary = createTarget(10);
+			const near = createTarget(20);
+			const item = createTarget(30);
+			const far = createTarget(90);
+			setScene([primary, far, near], [item]);
+			weapon.maxTargets = 3;
 
-			expect(weapon.currentUsages).toBe(0);
-			expect(weapon.onAmmoEmpty).toHaveBeenCalled();
+			expect(weapon.findExtraTargets(primary, { x: 0, y: 0 })).toEqual([near, item]);
 		});
 
-		it('should not call onAmmoEmpty when ammo is still available', () => {
-			weapon.currentUsages = 5;
-			weapon.onAmmoEmpty = vi.fn();
+		it('should skip targets that cannot be targeted', () => {
+			const primary = createTarget(10);
+			setScene([primary, createTarget(20, false)], []);
+			weapon.maxTargets = 3;
 
-			const weaponFireData = {
-				weapon: weapon,
-				targets: [mockTarget],
-				originX: 100,
-				originY: 200,
-			};
+			expect(weapon.findExtraTargets(primary, { x: 0, y: 0 })).toEqual([]);
+		});
 
-			weapon.performFiring(weaponFireData);
+		it('should pick nothing for a single target weapon', () => {
+			const primary = createTarget(10);
+			setScene([primary, createTarget(20)], []);
 
-			expect(weapon.currentUsages).toBe(4);
-			expect(weapon.onAmmoEmpty).not.toHaveBeenCalled();
+			expect(weapon.findExtraTargets(primary, { x: 0, y: 0 })).toEqual([]);
 		});
 	});
 
-	describe('onAmmoEmpty', () => {
-		beforeEach(() => {
-			weapon.setScene(mockScene);
-		});
+	it('should spend ammo before damaging, so a weapon candy can swap weapons', () => {
+		const order = [];
+		scene.events.emit = vi.fn((event) => order.push(event));
+		target.takeDamage = () => order.push('damage');
 
-		it('should emit weapon:ammo_empty event', () => {
-			weapon.onAmmoEmpty();
+		weapon.fire(target, origin);
 
-			expect(mockScene.events.emit).toHaveBeenCalledWith('weapon:ammo_empty', {
-				weapon: weapon,
-			});
-		});
+		expect(order.indexOf(GAME_EVENTS.WEAPON_AMMO_CHANGED)).toBeLessThan(order.indexOf('damage'));
 	});
 
-	describe('hasAmmo', () => {
-		it('should return true for unlimited ammo weapons', () => {
-			const unlimitedWeapon = new Weapon('Unlimited', 'Unlimited ammo', {
-				maxUsages: -1,
-			});
-
-			expect(unlimitedWeapon.hasAmmo()).toBe(true);
-		});
-
-		it('should return true when weapon has ammo', () => {
-			weapon.currentUsages = 5;
-
+	describe('ammo', () => {
+		it('should report remaining ammo', () => {
+			weapon.currentUsages = 7;
 			expect(weapon.hasAmmo()).toBe(true);
-		});
+			expect(weapon.getAmmoCount()).toBe(7);
 
-		it('should return false when weapon has no ammo', () => {
 			weapon.currentUsages = 0;
-
 			expect(weapon.hasAmmo()).toBe(false);
 		});
-	});
 
-	describe('getAmmoCount', () => {
-		it('should return -1 for unlimited ammo weapons', () => {
-			const unlimitedWeapon = new Weapon('Unlimited', 'Unlimited ammo', {
-				maxUsages: -1,
-			});
+		it('should report -1 for unlimited weapons', () => {
+			const unlimited = new Weapon('Unlimited', 'Unlimited ammo');
 
-			expect(unlimitedWeapon.getAmmoCount()).toBe(-1);
-		});
-
-		it('should return current ammo count for limited ammo weapons', () => {
-			weapon.currentUsages = 7;
-
-			expect(weapon.getAmmoCount()).toBe(7);
-		});
-	});
-
-	describe('shotEffect', () => {
-		let mockTarget;
-
-		beforeEach(() => {
-			mockTarget = {
-				takeDamage: vi.fn(),
-			};
-		});
-
-		it('should call takeDamage on the target', () => {
-			weapon.shotEffect(mockTarget);
-
-			expect(mockTarget.takeDamage).toHaveBeenCalledTimes(1);
+			expect(unlimited.hasAmmo()).toBe(true);
+			expect(unlimited.getAmmoCount()).toBe(-1);
 		});
 	});
 });

@@ -84,7 +84,9 @@ describe('ItemManager', () => {
 
 	it('should spawn item with adjusted coordinates', () => {
 		const mockItem = { isDestroyed: false };
-		const ItemClass = vi.fn(() => mockItem);
+		const ItemClass = vi.fn(function () {
+			return mockItem;
+		});
 		itemManager.itemTypes.set('TEST_ITEM', ItemClass);
 
 		const result = itemManager.spawnItem({
@@ -101,7 +103,9 @@ describe('ItemManager', () => {
 
 	it('should increment item ID after spawning', () => {
 		const mockItem = { isDestroyed: false };
-		const ItemClass = vi.fn(() => mockItem);
+		const ItemClass = vi.fn(function () {
+			return mockItem;
+		});
 		itemManager.itemTypes.set('TEST_ITEM', ItemClass);
 
 		itemManager.spawnItem({ x: 100, y: 100, itemType: 'TEST_ITEM' });

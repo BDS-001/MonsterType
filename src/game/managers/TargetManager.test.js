@@ -1,382 +1,127 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import TargetManager from './TargetManager.js';
-import mockPhaser from '../../test-utils/phaser.mock.js';
 import { createMockScene } from '../../test-utils/scene.mock.js';
-import { mockBaseManager } from '../../test-utils/basemanager.mock.js';
 import { GAME_EVENTS } from '../core/GameEvents.js';
 
-mockPhaser();
-mockBaseManager();
+const createTarget = (word, x = 100, overrides = {}) => ({
+	word,
+	x,
+	y: 100,
+	hitIndex: 0,
+	active: true,
+	isDying: false,
+	setLocked: vi.fn(),
+	isTargetable() {
+		return this.active && !this.isDying && this.hitIndex < this.word.length;
+	},
+	...overrides,
+});
+
+const group = (children) => ({ getChildren: () => children });
 
 describe('TargetManager', () => {
-	let mockScene;
+	let scene;
 	let targetManager;
+	let enemies;
+	let items;
 
 	beforeEach(() => {
-		mockScene = createMockScene({
-			player: {
-				x: 400,
-				y: 300,
-			},
-			enemyManager: null,
-			itemManager: null,
+		enemies = [];
+		items = [];
+		scene = createMockScene({
+			player: { x: 0, y: 100 },
+			enemyManager: { getEnemies: () => group(enemies) },
+			itemManager: { getItems: () => group(items) },
 		});
-
-		targetManager = new TargetManager(mockScene);
-		targetManager.emit = vi.fn();
+		targetManager = new TargetManager(scene);
 	});
 
-	describe('initialization', () => {
-		it('should initialize and setup event listeners', () => {
-			expect(targetManager.scene).toBe(mockScene);
-			expect(targetManager.subscribe).toBeDefined();
-		});
+	it('should listen for the clear target key', () => {
+		expect(scene.events.on).toHaveBeenCalledWith(
+			GAME_EVENTS.CLEAR_TARGET_PRESSED,
+			targetManager.clear,
+			targetManager
+		);
 	});
 
-	describe('findValidTargets', () => {
-		it('should return empty array when no managers exist', () => {
-			const validTargets = targetManager.findValidTargets('a');
-			expect(validTargets).toEqual([]);
-		});
+	it('should return null when nothing matches', () => {
+		enemies.push(createTarget('banana'));
 
-		it('should find valid enemies matching the letter', () => {
-			const enemy1 = {
-				isDestroyed: false,
-				word: 'apple',
-				hitIndex: 0,
-				isEnemyOnScreen: vi.fn(() => true),
-			};
-			const enemy2 = {
-				isDestroyed: false,
-				word: 'banana',
-				hitIndex: 0,
-				isEnemyOnScreen: vi.fn(() => true),
-			};
-
-			mockScene.enemyManager = {
-				getEnemies: () => ({
-					getChildren: () => [enemy1, enemy2],
-				}),
-			};
-
-			const validTargets = targetManager.findValidTargets('a');
-			expect(validTargets).toEqual([enemy1]);
-		});
-
-		it('should find valid items matching the letter', () => {
-			const item1 = {
-				isDestroyed: false,
-				word: 'apple',
-				hitIndex: 0,
-			};
-			const item2 = {
-				isDestroyed: false,
-				word: 'banana',
-				hitIndex: 0,
-			};
-
-			mockScene.itemManager = {
-				getItems: () => ({
-					getChildren: () => [item1, item2],
-				}),
-			};
-
-			const validTargets = targetManager.findValidTargets('a');
-			expect(validTargets).toEqual([item1]);
-		});
-
-		it('should exclude destroyed enemies', () => {
-			const enemy1 = {
-				isDestroyed: true,
-				word: 'apple',
-				hitIndex: 0,
-				isEnemyOnScreen: vi.fn(() => true),
-			};
-
-			mockScene.enemyManager = {
-				getEnemies: () => ({
-					getChildren: () => [enemy1],
-				}),
-			};
-
-			const validTargets = targetManager.findValidTargets('a');
-			expect(validTargets).toEqual([]);
-		});
-
-		it('should exclude enemies not on screen', () => {
-			const enemy1 = {
-				isDestroyed: false,
-				word: 'apple',
-				hitIndex: 0,
-				isEnemyOnScreen: vi.fn(() => false),
-			};
-
-			mockScene.enemyManager = {
-				getEnemies: () => ({
-					getChildren: () => [enemy1],
-				}),
-			};
-
-			const validTargets = targetManager.findValidTargets('a');
-			expect(validTargets).toEqual([]);
-		});
-
-		it('should exclude destroyed items', () => {
-			const item1 = {
-				isDestroyed: true,
-				word: 'apple',
-				hitIndex: 0,
-			};
-
-			mockScene.itemManager = {
-				getItems: () => ({
-					getChildren: () => [item1],
-				}),
-			};
-
-			const validTargets = targetManager.findValidTargets('a');
-			expect(validTargets).toEqual([]);
-		});
-
-		it('should match letter at current hitIndex', () => {
-			const enemy1 = {
-				isDestroyed: false,
-				word: 'apple',
-				hitIndex: 2,
-				isEnemyOnScreen: vi.fn(() => true),
-			};
-
-			mockScene.enemyManager = {
-				getEnemies: () => ({
-					getChildren: () => [enemy1],
-				}),
-			};
-
-			const validTargets = targetManager.findValidTargets('p');
-			expect(validTargets).toEqual([enemy1]);
-		});
-
-		it('should exclude targets when hitIndex exceeds word length', () => {
-			const enemy1 = {
-				isDestroyed: false,
-				word: 'apple',
-				hitIndex: 5,
-				isEnemyOnScreen: vi.fn(() => true),
-			};
-
-			mockScene.enemyManager = {
-				getEnemies: () => ({
-					getChildren: () => [enemy1],
-				}),
-			};
-
-			const validTargets = targetManager.findValidTargets('a');
-			expect(validTargets).toEqual([]);
-		});
-
-		it('should combine enemies and items in results', () => {
-			const enemy1 = {
-				isDestroyed: false,
-				word: 'apple',
-				hitIndex: 0,
-				isEnemyOnScreen: vi.fn(() => true),
-			};
-			const item1 = {
-				isDestroyed: false,
-				word: 'axe',
-				hitIndex: 0,
-			};
-
-			mockScene.enemyManager = {
-				getEnemies: () => ({
-					getChildren: () => [enemy1],
-				}),
-			};
-			mockScene.itemManager = {
-				getItems: () => ({
-					getChildren: () => [item1],
-				}),
-			};
-
-			const validTargets = targetManager.findValidTargets('a');
-			expect(validTargets).toEqual([enemy1, item1]);
-		});
+		expect(targetManager.select('a')).toBeNull();
+		expect(targetManager.target).toBeNull();
 	});
 
-	describe('sortTargetsByDistance', () => {
-		it('should sort targets by distance from player', () => {
-			const player = { x: 0, y: 0 };
-			const target1 = { x: 100, y: 0 };
-			const target2 = { x: 50, y: 0 };
-			const target3 = { x: 75, y: 0 };
+	it('should lock and return the closest matching target', () => {
+		const far = createTarget('apple', 500);
+		const near = createTarget('axe', 200);
+		enemies.push(far, near);
 
-			const sorted = targetManager.sortTargetsByDistance([target1, target2, target3], player);
-
-			expect(sorted[0]).toBe(target2);
-			expect(sorted[1]).toBe(target3);
-			expect(sorted[2]).toBe(target1);
-		});
-
-		it('should handle empty array', () => {
-			const player = { x: 0, y: 0 };
-			const sorted = targetManager.sortTargetsByDistance([], player);
-			expect(sorted).toEqual([]);
-		});
-
-		it('should handle single target', () => {
-			const player = { x: 0, y: 0 };
-			const target1 = { x: 100, y: 0 };
-
-			const sorted = targetManager.sortTargetsByDistance([target1], player);
-			expect(sorted).toEqual([target1]);
-		});
+		expect(targetManager.select('a')).toBe(near);
+		expect(targetManager.target).toBe(near);
+		expect(near.setLocked).toHaveBeenCalledWith(true);
+		expect(far.setLocked).not.toHaveBeenCalled();
 	});
 
-	describe('handleWeaponReadyToFire', () => {
-		it('should find, sort, and select targets', () => {
-			const enemy1 = {
-				isDestroyed: false,
-				word: 'apple',
-				hitIndex: 0,
-				isEnemyOnScreen: vi.fn(() => true),
-				x: 420,
-				y: 300,
-			};
-			const enemy2 = {
-				isDestroyed: false,
-				word: 'axe',
-				hitIndex: 0,
-				isEnemyOnScreen: vi.fn(() => true),
-				x: 450,
-				y: 300,
-			};
+	it('should consider items as well as enemies', () => {
+		const item = createTarget('axe', 100);
+		items.push(item);
+		enemies.push(createTarget('apple', 500));
 
-			mockScene.enemyManager = {
-				getEnemies: () => ({
-					getChildren: () => [enemy1, enemy2],
-				}),
-			};
+		expect(targetManager.select('a')).toBe(item);
+	});
 
-			const weapon = {
-				maxTargets: 2,
-				fire: vi.fn(),
-			};
+	it('should stay on the locked target when a closer one matches', () => {
+		const first = createTarget('apple', 500);
+		enemies.push(first);
+		targetManager.select('a');
+		first.hitIndex = 1;
+		enemies.push(createTarget('pear', 100));
 
-			targetManager.handleWeaponReadyToFire({
-				key: 'a',
-				weapon,
-			});
+		expect(targetManager.select('p')).toBe(first);
+	});
 
-			expect(weapon.fire).toHaveBeenCalled();
-			expect(targetManager.emit).toHaveBeenCalledWith(GAME_EVENTS.TARGETS_SELECTED, {
-				targets: [enemy1, enemy2],
-				weapon,
-				key: 'a',
-				originX: 400,
-				originY: 300,
-			});
-		});
+	it('should return null and keep the lock on a wrong letter', () => {
+		const first = createTarget('apple', 500);
+		const other = createTarget('zebra', 100);
+		enemies.push(first, other);
+		targetManager.select('a');
+		first.hitIndex = 1;
 
-		it('should limit targets to weapon maxTargets', () => {
-			const enemy1 = {
-				isDestroyed: false,
-				word: 'apple',
-				hitIndex: 0,
-				isEnemyOnScreen: vi.fn(() => true),
-				x: 500,
-				y: 300,
-			};
-			const enemy2 = {
-				isDestroyed: false,
-				word: 'axe',
-				hitIndex: 0,
-				isEnemyOnScreen: vi.fn(() => true),
-				x: 350,
-				y: 300,
-			};
-			const enemy3 = {
-				isDestroyed: false,
-				word: 'art',
-				hitIndex: 0,
-				isEnemyOnScreen: vi.fn(() => true),
-				x: 425,
-				y: 300,
-			};
+		expect(targetManager.select('z')).toBeNull();
+		expect(targetManager.target).toBe(first);
+	});
 
-			mockScene.enemyManager = {
-				getEnemies: () => ({
-					getChildren: () => [enemy1, enemy2, enemy3],
-				}),
-			};
+	it('should move on when the locked target can no longer be targeted', () => {
+		const first = createTarget('apple', 100);
+		const second = createTarget('berry', 200);
+		enemies.push(first, second);
+		targetManager.select('a');
+		first.isDying = true;
 
-			const weapon = {
-				maxTargets: 2,
-				fire: vi.fn(),
-			};
+		expect(targetManager.select('b')).toBe(second);
+		expect(targetManager.target).toBe(second);
+	});
 
-			targetManager.handleWeaponReadyToFire({
-				key: 'a',
-				weapon,
-			});
+	it('should not touch the highlight of a destroyed target', () => {
+		const first = createTarget('apple');
+		enemies.push(first);
+		targetManager.select('a');
+		first.active = false;
+		first.setLocked.mockClear();
 
-			expect(weapon.fire).toHaveBeenCalled();
-			const emitCall = targetManager.emit.mock.calls[0];
-			expect(emitCall[1].targets.length).toBe(2);
-			expect(emitCall[1].targets).toEqual([enemy3, enemy2]);
-		});
+		targetManager.select('z');
 
-		it('should not fire weapon when no valid targets', () => {
-			mockScene.enemyManager = {
-				getEnemies: () => ({
-					getChildren: () => [],
-				}),
-			};
+		expect(first.setLocked).not.toHaveBeenCalled();
+	});
 
-			const weapon = {
-				maxTargets: 1,
-				fire: vi.fn(),
-			};
+	it('should release the lock when cleared', () => {
+		const first = createTarget('apple');
+		enemies.push(first);
+		targetManager.select('a');
 
-			targetManager.handleWeaponReadyToFire({
-				key: 'a',
-				weapon,
-			});
+		targetManager.clear();
 
-			expect(weapon.fire).not.toHaveBeenCalled();
-			expect(targetManager.emit).not.toHaveBeenCalled();
-		});
-
-		it('should use player position as origin', () => {
-			mockScene.player = { x: 123, y: 456 };
-
-			const enemy1 = {
-				isDestroyed: false,
-				word: 'apple',
-				hitIndex: 0,
-				isEnemyOnScreen: vi.fn(() => true),
-				x: 100,
-				y: 0,
-			};
-
-			mockScene.enemyManager = {
-				getEnemies: () => ({
-					getChildren: () => [enemy1],
-				}),
-			};
-
-			const weapon = {
-				maxTargets: 1,
-				fire: vi.fn(),
-			};
-
-			targetManager.handleWeaponReadyToFire({
-				key: 'a',
-				weapon,
-			});
-
-			const emitCall = targetManager.emit.mock.calls[0];
-			expect(emitCall[1].originX).toBe(123);
-			expect(emitCall[1].originY).toBe(456);
-		});
+		expect(targetManager.target).toBeNull();
+		expect(first.setLocked).toHaveBeenLastCalledWith(false);
 	});
 });

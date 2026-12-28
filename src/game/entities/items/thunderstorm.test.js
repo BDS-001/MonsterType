@@ -47,7 +47,7 @@ describe('Thunderstorm', () => {
 
 	it('should initialize with correct properties', () => {
 		expect(thunderstorm.itemType).toBe('THUNDERSTORM');
-		expect(thunderstorm.spriteKey).toBe('item-sprite');
+		expect(thunderstorm.spriteKey).toBe('thunderstorm');
 	});
 
 	it('should emit environmental effect event on kill', () => {

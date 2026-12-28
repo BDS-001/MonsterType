@@ -1,11 +1,9 @@
 import Weapon from './weapon.js';
-import { GAME_EVENTS } from '../../core/GameEvents.js';
 import { getDamageableEnemiesInRadius } from '../../util/physicsUtils.js';
 
 export default class Shotgun extends Weapon {
 	constructor() {
 		super('Shotgun', 'Spreads pellets in a cone, hitting multiple enemies', {
-			maxTargets: 1,
 			attackAnimation: 'shotgun',
 			maxUsages: 30,
 		});
@@ -14,25 +12,15 @@ export default class Shotgun extends Weapon {
 		this.pelletFxCount = 16;
 	}
 
-	emitShot() {}
+	findExtraTargets(primaryTarget) {
+		return this.findConeTargets(primaryTarget);
+	}
 
-	shotEffect(primaryTarget) {
-		primaryTarget.takeDamage();
-
-		const secondaryTargets = this.findConeTargets(primaryTarget);
-		secondaryTargets.forEach((target) => {
-			target.takeDamage();
-		});
-
-		const player = this.scene.player;
-		this.scene.events.emit(GAME_EVENTS.WEAPON_FIRED, {
-			target: primaryTarget,
-			weapon: this,
+	emitShot([primaryTarget], origin) {
+		this.emitProjectile(primaryTarget, origin, {
 			pelletFxCount: this.pelletFxCount,
 			halfAngle: this.halfAngle,
 			maxRange: this.maxRange,
-			originX: player.x,
-			originY: player.y,
 		});
 	}
 

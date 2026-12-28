@@ -92,6 +92,12 @@ describe('InputManager', () => {
 			expect(inputManager.emit).not.toHaveBeenCalled();
 		});
 
+		it('should emit CLEAR_TARGET_PRESSED for Backspace', () => {
+			keyboardHandler({ key: 'Backspace' });
+
+			expect(inputManager.emit).toHaveBeenCalledWith(GAME_EVENTS.CLEAR_TARGET_PRESSED);
+		});
+
 		it('should handle multiple key presses', () => {
 			keyboardHandler({ key: 'h' });
 			keyboardHandler({ key: 'e' });

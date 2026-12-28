@@ -10,15 +10,21 @@ vi.mock('./weapon.js', () => ({
 			this.description = description;
 			this.config = config;
 		}
+
+		emitProjectile(target, origin, details = {}) {
+			this.scene.events.emit('WEAPON_FIRED', {
+				target,
+				weapon: this,
+				originX: origin.x,
+				originY: origin.y,
+				...details,
+			});
+		}
 	},
 }));
 
 vi.mock('../../util/physicsUtils.js', () => ({
 	getDamageableEnemiesInRadius: vi.fn(),
-}));
-
-vi.mock('../../core/GameEvents.js', () => ({
-	GAME_EVENTS: { WEAPON_FIRED: 'WEAPON_FIRED' },
 }));
 
 describe('Shotgun', () => {
@@ -45,7 +51,6 @@ describe('Shotgun', () => {
 	it('should initialize with correct properties', () => {
 		expect(shotgun.name).toBe('Shotgun');
 		expect(shotgun.description).toBe('Spreads pellets in a cone, hitting multiple enemies');
-		expect(shotgun.config.maxTargets).toBe(1);
 		expect(shotgun.config.attackAnimation).toBe('shotgun');
 		expect(shotgun.config.maxUsages).toBe(30);
 		expect(shotgun.halfAngle).toBe(0.6);
@@ -53,36 +58,18 @@ describe('Shotgun', () => {
 		expect(shotgun.pelletFxCount).toBe(16);
 	});
 
-	describe('shotEffect', () => {
-		it('should damage primary target', () => {
-			getDamageableEnemiesInRadius.mockReturnValue([mockTarget]);
+	describe('firing', () => {
+		it('should use the cone as its extra targets', () => {
+			const secondary = { x: 250, y: 110 };
+			getDamageableEnemiesInRadius.mockReturnValue([mockTarget, secondary]);
 
-			shotgun.shotEffect(mockTarget);
-
-			expect(mockTarget.takeDamage).toHaveBeenCalledTimes(1);
+			expect(shotgun.findExtraTargets(mockTarget)).toEqual([secondary]);
 		});
 
-		it('should damage secondary targets in cone', () => {
-			const secondaryTarget = {
-				id: 'secondary',
-				x: 250,
-				y: 110,
-				takeDamage: vi.fn(),
-			};
+		it('should draw one blast at the primary target', () => {
+			shotgun.emitShot([mockTarget, { x: 250, y: 110 }], mockPlayer);
 
-			getDamageableEnemiesInRadius.mockReturnValue([mockTarget, secondaryTarget]);
-
-			shotgun.shotEffect(mockTarget);
-
-			expect(mockTarget.takeDamage).toHaveBeenCalledTimes(1);
-			expect(secondaryTarget.takeDamage).toHaveBeenCalledTimes(1);
-		});
-
-		it('should emit weapon fired event with correct data', () => {
-			getDamageableEnemiesInRadius.mockReturnValue([mockTarget]);
-
-			shotgun.shotEffect(mockTarget);
-
+			expect(mockScene.events.emit).toHaveBeenCalledTimes(1);
 			expect(mockScene.events.emit).toHaveBeenCalledWith('WEAPON_FIRED', {
 				target: mockTarget,
 				weapon: shotgun,
@@ -92,14 +79,6 @@ describe('Shotgun', () => {
 				originX: 100,
 				originY: 100,
 			});
-		});
-
-		it('should not damage primary target twice', () => {
-			getDamageableEnemiesInRadius.mockReturnValue([mockTarget]);
-
-			shotgun.shotEffect(mockTarget);
-
-			expect(mockTarget.takeDamage).toHaveBeenCalledTimes(1);
 		});
 	});
 
